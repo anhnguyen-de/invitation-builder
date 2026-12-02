@@ -17,6 +17,8 @@ export type BackgroundMode = 'shared' | 'separate';
 
 export type TextTheme = 'dark' | 'light';
 
+export type HeaderOrder = 'text-first' | 'logo-first';
+
 export type ExportScale = 2 | 3;
 
 export interface UploadedImage {
@@ -40,6 +42,7 @@ export interface ScheduleItem {
 }
 
 export interface VisibilityState {
+  ministryName: boolean;
   companyName: boolean;
   companyLogo: boolean;
   invitationLine: boolean;
@@ -51,6 +54,7 @@ export interface VisibilityState {
 }
 
 export interface FieldFonts {
+  ministryName: FontOptionId;
   companyName: FontOptionId;
   invitationLine: FontOptionId;
   attendeeName: FontOptionId;
@@ -64,6 +68,7 @@ export interface FieldFonts {
 
 /** Empty string means follow global Chữ tối / Chữ sáng theme */
 export interface FieldColors {
+  ministryName: string;
   companyName: string;
   invitationLine: string;
   attendeeName: string;
@@ -75,10 +80,25 @@ export interface FieldColors {
   scheduleBody: string;
 }
 
+/** null means automatic responsive default size */
+export interface FieldFontSizes {
+  ministryName: number | null;
+  companyName: number | null;
+  invitationLine: number | null;
+  attendeeName: number | null;
+  programTitle: number | null;
+  dateTime: number | null;
+  venueName: number | null;
+  venueAddress: number | null;
+  scheduleHeading: number | null;
+  scheduleBody: number | null;
+}
+
 export interface InvitationState {
   format: CardFormat;
 
   // Content in exact card order
+  headerOrder: HeaderOrder;
   companyName: string;
   companyLogo: UploadedImage | null;
   companyLogoHeight: number; // 40 to 150 px (aspect ratio preserved)
@@ -108,14 +128,18 @@ export interface InvitationState {
   textTheme: TextTheme;
   overlayOpacity: number; // 0 to 0.6
 
-  // Per-line font & color selections
+  // Per-line font, size & color selections
   fonts: FieldFonts;
   colors: FieldColors;
+  fontSizes: FieldFontSizes;
 
   // Visibility toggles
   visibility: VisibilityState;
 }
 
+export const FIXED_MINISTRY_NAME = 'BỘ CÔNG AN';
+export const FIXED_COMPANY_NAME =
+  'TỔNG CÔNG TY CÔNG NGHỆ CÔNG NGHIỆP TOÀN CẦU';
 export const FIXED_INVITATION_LINE = 'Trân trọng kính mời';
 export const FIXED_SCHEDULE_HEADING = 'Nội dung chương trình';
 
@@ -130,7 +154,8 @@ export const INITIAL_BACKGROUND: BackgroundSettings = {
 };
 
 export const DEFAULT_FIELD_FONTS: FieldFonts = {
-  companyName: 'be-vietnam-pro',
+  ministryName: 'mona-sans',
+  companyName: 'mona-sans',
   invitationLine: 'be-vietnam-pro',
   attendeeName: 'source-serif-4',
   programTitle: 'source-serif-4',
@@ -142,6 +167,7 @@ export const DEFAULT_FIELD_FONTS: FieldFonts = {
 };
 
 export const DEFAULT_FIELD_COLORS: FieldColors = {
+  ministryName: '',
   companyName: '',
   invitationLine: '',
   attendeeName: '',
@@ -153,11 +179,25 @@ export const DEFAULT_FIELD_COLORS: FieldColors = {
   scheduleBody: '',
 };
 
+export const DEFAULT_FIELD_FONT_SIZES: FieldFontSizes = {
+  ministryName: null,
+  companyName: null,
+  invitationLine: null,
+  attendeeName: null,
+  programTitle: null,
+  dateTime: null,
+  venueName: null,
+  venueAddress: null,
+  scheduleHeading: null,
+  scheduleBody: null,
+};
+
 export const DEFAULT_LOGO_HEIGHT = 76;
 
 export const INITIAL_INVITATION_STATE: InvitationState = {
   format: 'single',
-  companyName: '',
+  headerOrder: 'text-first',
+  companyName: FIXED_COMPANY_NAME,
   companyLogo: null,
   companyLogoHeight: DEFAULT_LOGO_HEIGHT,
   attendeeName: '',
@@ -177,7 +217,9 @@ export const INITIAL_INVITATION_STATE: InvitationState = {
   overlayOpacity: 0,
   fonts: { ...DEFAULT_FIELD_FONTS },
   colors: { ...DEFAULT_FIELD_COLORS },
+  fontSizes: { ...DEFAULT_FIELD_FONT_SIZES },
   visibility: {
+    ministryName: true,
     companyName: true,
     companyLogo: true,
     invitationLine: true,

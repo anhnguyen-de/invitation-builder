@@ -93,9 +93,11 @@ export function SchedulePanel({
             {/* Fixed Heading */}
             <div className={`border-b pb-4 text-center ${dividerColor}`}>
               <h2
-                className={`text-[24px] font-bold tracking-tight ${primaryText}`}
+                className={`font-bold tracking-tight ${primaryText}`}
                 style={{
                   fontFamily: getFontStack(state.fonts.scheduleHeading),
+                  fontSize: `${state.fontSizes.scheduleHeading ?? 24}px`,
+                  lineHeight: 1.25,
                   color: state.colors.scheduleHeading || undefined,
                 }}
               >
@@ -123,6 +125,8 @@ export function SchedulePanel({
                 rowsToRender.map((item) => {
                   const timeText = item.time.trim();
                   const activityText = item.activity.trim();
+                  const rowSize =
+                    state.fontSizes.scheduleBody ?? (isDense ? 13 : 14);
                   return (
                     <div
                       key={item.id}
@@ -132,9 +136,10 @@ export function SchedulePanel({
                     >
                       <div
                         className={`font-semibold tabular-nums ${
-                          isDense ? 'text-[13px]' : 'text-[14px]'
-                        } ${state.colors.scheduleBody ? '' : primaryText}`}
+                          state.colors.scheduleBody ? '' : primaryText
+                        }`}
                         style={{
+                          fontSize: `${rowSize}px`,
                           color: state.colors.scheduleBody || undefined,
                         }}
                       >
@@ -142,9 +147,10 @@ export function SchedulePanel({
                       </div>
                       <div
                         className={`min-w-0 break-words leading-relaxed ${
-                          isDense ? 'text-[13px]' : 'text-[14px]'
-                        } ${state.colors.scheduleBody ? '' : secondaryText}`}
+                          state.colors.scheduleBody ? '' : secondaryText
+                        }`}
                         style={{
+                          fontSize: `${rowSize}px`,
                           color: state.colors.scheduleBody || undefined,
                         }}
                       >

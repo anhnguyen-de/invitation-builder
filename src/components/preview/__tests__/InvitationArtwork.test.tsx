@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import {
+  FIXED_COMPANY_NAME,
   FIXED_INVITATION_LINE,
+  FIXED_MINISTRY_NAME,
   FIXED_SCHEDULE_HEADING,
   INITIAL_INVITATION_STATE,
   type InvitationState,
@@ -41,37 +43,38 @@ describe('InvitationArtwork rendering and export parity', () => {
       <InvitationArtwork state={INITIAL_INVITATION_STATE} mode="export" />,
     );
 
-    // Preview shows non-fabricated structural placeholders
-    expect(previewHtml).toContain('Tên công ty');
+    // Preview shows non-fabricated structural placeholders for editable fields
     expect(previewHtml).toContain('Tên người tham dự');
     expect(previewHtml).toContain('Thứ | Giờ:phút | Ngày/Tháng/Năm');
 
     // Export omits all empty-field placeholders
-    expect(exportHtml).not.toContain('Tên công ty');
     expect(exportHtml).not.toContain('Logo công ty');
     expect(exportHtml).not.toContain('Tên người tham dự');
     expect(exportHtml).not.toContain('Tên chương trình');
     expect(exportHtml).not.toContain('Thứ | Giờ:phút | Ngày/Tháng/Năm');
     expect(exportHtml).not.toContain('Tên địa điểm');
     expect(exportHtml).not.toContain('Địa chỉ');
-    // Fixed visible line remains rendered
+    // Fixed visible header & invitation lines remain rendered
+    expect(exportHtml).toContain(FIXED_MINISTRY_NAME);
+    expect(exportHtml).toContain(FIXED_COMPANY_NAME);
     expect(exportHtml).toContain(FIXED_INVITATION_LINE);
   });
 
-  it('renders Panel A content in the exact required 1-to-8 order', () => {
-    const html = renderToStaticMarkup(
+  it('renders Panel A content in exact order and supports swapping logo above header texts', () => {
+    const textFirstHtml = renderToStaticMarkup(
       <InvitationArtwork state={POPULATED_STATE} mode="export" renderTarget="panelA" />,
     );
 
     const positions = [
-      html.indexOf('CÔNG TY CỔ PHẦN CÔNG NGHỆ MINH ANH'),
-      html.indexOf('data:image/png;base64,iVBORw0KGgo='),
-      html.indexOf(FIXED_INVITATION_LINE),
-      html.indexOf('Ông Nguyễn Hoàng Anh Quân'),
-      html.indexOf('Hội nghị Tri ân Khách hàng 2026'),
-      html.indexOf('Thứ Sáu | 18:30 | 25/12/2026'),
-      html.indexOf('Trung tâm Hội nghị Gem Center'),
-      html.indexOf('Số 8 Nguyễn Bỉnh Khiêm, Quận 1, TP. Hồ Chí Minh'),
+      textFirstHtml.indexOf(FIXED_MINISTRY_NAME),
+      textFirstHtml.indexOf('CÔNG TY CỔ PHẦN CÔNG NGHỆ MINH ANH'),
+      textFirstHtml.indexOf('data:image/png;base64,iVBORw0KGgo='),
+      textFirstHtml.indexOf(FIXED_INVITATION_LINE),
+      textFirstHtml.indexOf('Ông Nguyễn Hoàng Anh Quân'),
+      textFirstHtml.indexOf('Hội nghị Tri ân Khách hàng 2026'),
+      textFirstHtml.indexOf('Thứ Sáu | 18:30 | 25/12/2026'),
+      textFirstHtml.indexOf('Trung tâm Hội nghị Gem Center'),
+      textFirstHtml.indexOf('Số 8 Nguyễn Bỉnh Khiêm, Quận 1, TP. Hồ Chí Minh'),
     ];
 
     for (const pos of positions) {
@@ -80,12 +83,24 @@ describe('InvitationArtwork rendering and export parity', () => {
     for (let i = 1; i < positions.length; i++) {
       expect(positions[i]).toBeGreaterThan(positions[i - 1]);
     }
+
+    const logoFirstHtml = renderToStaticMarkup(
+      <InvitationArtwork
+        state={{ ...POPULATED_STATE, headerOrder: 'logo-first' }}
+        mode="export"
+        renderTarget="panelA"
+      />,
+    );
+    expect(
+      logoFirstHtml.indexOf('data:image/png;base64,iVBORw0KGgo='),
+    ).toBeLessThan(logoFirstHtml.indexOf(FIXED_MINISTRY_NAME));
   });
 
   it('respects visibility toggles without leaving hidden content in export', () => {
     const hiddenState: InvitationState = {
       ...POPULATED_STATE,
       visibility: {
+        ministryName: false,
         companyName: false,
         companyLogo: false,
         invitationLine: false,
@@ -101,6 +116,7 @@ describe('InvitationArtwork rendering and export parity', () => {
       <InvitationArtwork state={hiddenState} mode="export" renderTarget="full" />,
     );
 
+    expect(html).not.toContain(FIXED_MINISTRY_NAME);
     expect(html).not.toContain('CÔNG TY CỔ PHẦN CÔNG NGHỆ MINH ANH');
     expect(html).not.toContain('data:image/png;base64,iVBORw0KGgo=');
     expect(html).not.toContain(FIXED_INVITATION_LINE);

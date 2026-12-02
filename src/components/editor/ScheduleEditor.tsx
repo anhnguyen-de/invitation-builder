@@ -22,10 +22,14 @@ interface ScheduleEditorProps {
   bodyFont: FontOptionId;
   headingColor: string;
   bodyColor: string;
+  headingFontSize: number | null;
+  bodyFontSize: number | null;
   onChangeHeadingFont: (font: FontOptionId) => void;
   onChangeBodyFont: (font: FontOptionId) => void;
   onChangeHeadingColor: (color: string) => void;
   onChangeBodyColor: (color: string) => void;
+  onChangeHeadingFontSize: (size: number | null) => void;
+  onChangeBodyFontSize: (size: number | null) => void;
   onToggleVisibility: (visible: boolean) => void;
   onChangeItems: (items: ScheduleItem[]) => void;
 }
@@ -47,10 +51,14 @@ export function ScheduleEditor({
   bodyFont,
   headingColor,
   bodyColor,
+  headingFontSize,
+  bodyFontSize,
   onChangeHeadingFont,
   onChangeBodyFont,
   onChangeHeadingColor,
   onChangeBodyColor,
+  onChangeHeadingFontSize,
+  onChangeBodyFontSize,
   onToggleVisibility,
   onChangeItems,
 }: ScheduleEditorProps) {
@@ -92,18 +100,28 @@ export function ScheduleEditor({
             label="Tiêu đề Mặt 2"
             font={headingFont}
             color={headingColor}
+            fontSize={headingFontSize}
+            defaultFontSize={24}
+            minFontSize={16}
+            maxFontSize={36}
             textTheme={textTheme}
             onChangeFont={onChangeHeadingFont}
             onChangeColor={onChangeHeadingColor}
+            onChangeFontSize={onChangeHeadingFontSize}
           />
           <FontAndColorControl
             id="schedule-body"
             label="Nội dung lịch trình"
             font={bodyFont}
             color={bodyColor}
+            fontSize={bodyFontSize}
+            defaultFontSize={items.length >= 9 ? 13 : 14}
+            minFontSize={10}
+            maxFontSize={22}
             textTheme={textTheme}
             onChangeFont={onChangeBodyFont}
             onChangeColor={onChangeBodyColor}
+            onChangeFontSize={onChangeBodyFontSize}
           />
         </div>
 

@@ -7,21 +7,29 @@ import {
   AlertCircle,
   CheckCircle2,
   Loader2,
+  ArrowUpDown,
 } from 'lucide-react';
 import type {
   CardFormat,
   ExportScale,
   FieldColors,
   FieldFonts,
+  FieldFontSizes,
+  HeaderOrder,
   InvitationState,
   TitleMode,
   VisibilityState,
 } from '../../types/invitation';
-import { FIXED_INVITATION_LINE } from '../../types/invitation';
+import {
+  FIXED_COMPANY_NAME,
+  FIXED_INVITATION_LINE,
+  FIXED_MINISTRY_NAME,
+} from '../../types/invitation';
 import type { FontOptionId } from '../../config/fonts';
 import { validateEventDateTime } from '../../utils/dateTime';
 import {
   getAttendeeNameTypography,
+  getCompanyNameTypography,
   getProgramTitleTypography,
   TEXT_LENGTH_GUIDELINES,
 } from '../../utils/typography';
@@ -49,6 +57,10 @@ interface EditorPanelProps {
     key: K,
     value: string,
   ) => void;
+  onChangeFontSize: <K extends keyof FieldFontSizes>(
+    key: K,
+    value: number | null,
+  ) => void;
   scheduleOverflow: boolean;
   exportScale: ExportScale;
   onChangeExportScale: (scale: ExportScale) => void;
@@ -64,6 +76,7 @@ export function EditorPanel({
   onChangeVisibility,
   onChangeFont,
   onChangeColor,
+  onChangeFontSize,
   scheduleOverflow,
   exportScale,
   onChangeExportScale,
@@ -73,6 +86,7 @@ export function EditorPanel({
   onExport,
 }: EditorPanelProps) {
   const dateTimeCheck = validateEventDateTime(state.eventDate, state.eventTime);
+  const companyTypo = getCompanyNameTypography(FIXED_COMPANY_NAME);
   const attendeeTypo = getAttendeeNameTypography(state.attendeeName);
   const titleTypo = getProgramTitleTypography(state.programTitleText);
 
@@ -80,10 +94,83 @@ export function EditorPanel({
     onChangeState({ format });
   };
 
+  const handleHeaderOrderChange = (headerOrder: HeaderOrder) => {
+    onChangeState({ headerOrder });
+  };
+
   const handleTitleModeChange = (titleMode: TitleMode) => {
-    // Keep both programTitleText and programTitleImage intact when switching
     onChangeState({ titleMode });
   };
+
+  const ministryCard = (
+    <VisibilityFieldCard
+      id="field-ministry-name"
+      orderNumber={state.headerOrder === 'logo-first' ? 2 : 1}
+      label={FIXED_MINISTRY_NAME}
+      description="Dòng cơ quan chủ quản cố định"
+      visible={state.visibility.ministryName}
+      onToggleVisibility={(v) => onChangeVisibility('ministryName', v)}
+    >
+      <FontAndColorControl
+        id="ministry-name"
+        font={state.fonts.ministryName}
+        color={state.colors.ministryName}
+        fontSize={state.fontSizes.ministryName}
+        defaultFontSize={14}
+        minFontSize={10}
+        maxFontSize={28}
+        textTheme={state.textTheme}
+        onChangeFont={(font) => onChangeFont('ministryName', font)}
+        onChangeColor={(color) => onChangeColor('ministryName', color)}
+        onChangeFontSize={(size) => onChangeFontSize('ministryName', size)}
+      />
+    </VisibilityFieldCard>
+  );
+
+  const companyCard = (
+    <VisibilityFieldCard
+      id="field-company-name"
+      orderNumber={state.headerOrder === 'logo-first' ? 3 : 2}
+      label="Tên công ty (cố định)"
+      description={FIXED_COMPANY_NAME}
+      visible={state.visibility.companyName}
+      onToggleVisibility={(v) => onChangeVisibility('companyName', v)}
+    >
+      <FontAndColorControl
+        id="company-name"
+        font={state.fonts.companyName}
+        color={state.colors.companyName}
+        fontSize={state.fontSizes.companyName}
+        defaultFontSize={companyTypo.fontSizePx}
+        minFontSize={10}
+        maxFontSize={26}
+        textTheme={state.textTheme}
+        onChangeFont={(font) => onChangeFont('companyName', font)}
+        onChangeColor={(color) => onChangeColor('companyName', color)}
+        onChangeFontSize={(size) => onChangeFontSize('companyName', size)}
+      />
+    </VisibilityFieldCard>
+  );
+
+  const logoCard = (
+    <VisibilityFieldCard
+      id="field-company-logo"
+      orderNumber={state.headerOrder === 'logo-first' ? 1 : 3}
+      label="Logo công ty"
+      visible={state.visibility.companyLogo}
+      onToggleVisibility={(v) => onChangeVisibility('companyLogo', v)}
+    >
+      <CompanyLogoSelector
+        id="field-company-logo"
+        image={state.companyLogo}
+        logoHeight={state.companyLogoHeight}
+        onChange={(companyLogo) => onChangeState({ companyLogo })}
+        onChangeLogoHeight={(companyLogoHeight) =>
+          onChangeState({ companyLogoHeight })
+        }
+      />
+    </VisibilityFieldCard>
+  );
 
   return (
     <div className="space-y-6 pb-8">
@@ -193,64 +280,60 @@ export function EditorPanel({
           </span>
         </div>
 
+        {/* Swappable Header Order Control */}
+        <div className="rounded-xl border border-stone-200 bg-white p-2.5 space-y-2">
+          <div className="flex items-center gap-1.5 text-xs font-medium text-stone-700">
+            <ArrowUpDown className="h-3.5 w-3.5 text-stone-500" />
+            <span>Thứ tự phần đầu thiệp (2 dòng tên &amp; Logo)</span>
+          </div>
+          <div className="grid grid-cols-2 gap-1.5 rounded-lg bg-stone-100 p-1">
+            <button
+              type="button"
+              onClick={() => handleHeaderOrderChange('text-first')}
+              aria-pressed={state.headerOrder === 'text-first'}
+              className={`rounded-md px-2.5 py-1.5 text-xs font-medium transition cursor-pointer ${
+                state.headerOrder === 'text-first'
+                  ? 'bg-stone-900 text-white shadow-xs'
+                  : 'text-stone-600 hover:text-stone-900'
+              }`}
+            >
+              Chữ trên — Logo dưới
+            </button>
+            <button
+              type="button"
+              onClick={() => handleHeaderOrderChange('logo-first')}
+              aria-pressed={state.headerOrder === 'logo-first'}
+              className={`rounded-md px-2.5 py-1.5 text-xs font-medium transition cursor-pointer ${
+                state.headerOrder === 'logo-first'
+                  ? 'bg-stone-900 text-white shadow-xs'
+                  : 'text-stone-600 hover:text-stone-900'
+              }`}
+            >
+              Logo trên — Chữ dưới
+            </button>
+          </div>
+        </div>
+
         <div className="space-y-2.5">
-          {/* 1. Company Name */}
-          <VisibilityFieldCard
-            id="field-company-name"
-            orderNumber={1}
-            label="Tên công ty"
-            visible={state.visibility.companyName}
-            onToggleVisibility={(v) => onChangeVisibility('companyName', v)}
-          >
-            <div className="space-y-2">
-              <input
-                id="field-company-name"
-                type="text"
-                value={state.companyName}
-                onChange={(e) => onChangeState({ companyName: e.target.value })}
-                placeholder="Nhập tên công ty..."
-                className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 placeholder:text-stone-400 focus:border-stone-900 focus:outline-none"
-              />
-              <FontAndColorControl
-                id="company-name"
-                font={state.fonts.companyName}
-                color={state.colors.companyName}
-                textTheme={state.textTheme}
-                onChangeFont={(font) => onChangeFont('companyName', font)}
-                onChangeColor={(color) => onChangeColor('companyName', color)}
-              />
-            </div>
-            {state.companyName.trim().length >
-              TEXT_LENGTH_GUIDELINES.companyName && (
-              <p className="mt-1.5 text-[11px] text-amber-700">
-                Tên công ty khá dài ({state.companyName.trim().length} ký tự), chữ sẽ tự thu nhỏ để vừa khung.
-              </p>
-            )}
-          </VisibilityFieldCard>
+          {/* 1, 2, 3: Header blocks in active order */}
+          {state.headerOrder === 'logo-first' ? (
+            <>
+              {logoCard}
+              {ministryCard}
+              {companyCard}
+            </>
+          ) : (
+            <>
+              {ministryCard}
+              {companyCard}
+              {logoCard}
+            </>
+          )}
 
-          {/* 2. Company Logo */}
-          <VisibilityFieldCard
-            id="field-company-logo"
-            orderNumber={2}
-            label="Logo công ty"
-            visible={state.visibility.companyLogo}
-            onToggleVisibility={(v) => onChangeVisibility('companyLogo', v)}
-          >
-            <CompanyLogoSelector
-              id="field-company-logo"
-              image={state.companyLogo}
-              logoHeight={state.companyLogoHeight}
-              onChange={(companyLogo) => onChangeState({ companyLogo })}
-              onChangeLogoHeight={(companyLogoHeight) =>
-                onChangeState({ companyLogoHeight })
-              }
-            />
-          </VisibilityFieldCard>
-
-          {/* 3. Fixed Invitation Line */}
+          {/* 4. Fixed Invitation Line */}
           <VisibilityFieldCard
             id="field-invitation-line"
-            orderNumber={3}
+            orderNumber={4}
             label={FIXED_INVITATION_LINE}
             description="Dòng mở đầu cố định trên thiệp"
             visible={state.visibility.invitationLine}
@@ -260,16 +343,25 @@ export function EditorPanel({
               id="invitation-line"
               font={state.fonts.invitationLine}
               color={state.colors.invitationLine}
+              fontSize={state.fontSizes.invitationLine}
+              defaultFontSize={
+                state.fonts.invitationLine === 'svn-ameyallinda' ? 24 : 15
+              }
+              minFontSize={11}
+              maxFontSize={36}
               textTheme={state.textTheme}
               onChangeFont={(font) => onChangeFont('invitationLine', font)}
               onChangeColor={(color) => onChangeColor('invitationLine', color)}
+              onChangeFontSize={(size) =>
+                onChangeFontSize('invitationLine', size)
+              }
             />
           </VisibilityFieldCard>
 
-          {/* 4. Attendee Name */}
+          {/* 5. Attendee Name */}
           <VisibilityFieldCard
             id="field-attendee-name"
-            orderNumber={4}
+            orderNumber={5}
             label="Tên người tham dự"
             visible={state.visibility.attendeeName}
             onToggleVisibility={(v) => onChangeVisibility('attendeeName', v)}
@@ -287,25 +379,29 @@ export function EditorPanel({
                 id="attendee-name"
                 font={state.fonts.attendeeName}
                 color={state.colors.attendeeName}
+                fontSize={state.fontSizes.attendeeName}
+                defaultFontSize={attendeeTypo.fontSizePx}
+                minFontSize={14}
+                maxFontSize={48}
                 textTheme={state.textTheme}
                 onChangeFont={(font) => onChangeFont('attendeeName', font)}
                 onChangeColor={(color) => onChangeColor('attendeeName', color)}
+                onChangeFontSize={(size) =>
+                  onChangeFontSize('attendeeName', size)
+                }
               />
             </div>
-            <div className="mt-1.5 flex items-center justify-between gap-2 text-[11px] text-stone-500">
-              <span>Cỡ chữ tự động cân chỉnh ({attendeeTypo.fontSizePx}px)</span>
-              {attendeeTypo.isLongWarning && (
-                <span className="text-amber-700">
-                  Tên khá dài — đã tự động thu gọn cỡ chữ
-                </span>
-              )}
-            </div>
+            {attendeeTypo.isLongWarning && state.fontSizes.attendeeName === null && (
+              <p className="mt-1.5 text-[11px] text-amber-700">
+                Tên khá dài — đã tự động thu gọn cỡ chữ ({attendeeTypo.fontSizePx}px)
+              </p>
+            )}
           </VisibilityFieldCard>
 
-          {/* 5. Program / Event Title (Text or Image Mode) */}
+          {/* 6. Program / Event Title (Text or Image Mode) */}
           <VisibilityFieldCard
             id="field-program-title"
-            orderNumber={5}
+            orderNumber={6}
             label="Tên chương trình"
             visible={state.visibility.programTitle}
             onToggleVisibility={(v) => onChangeVisibility('programTitle', v)}
@@ -365,20 +461,25 @@ export function EditorPanel({
                     id="program-title"
                     font={state.fonts.programTitle}
                     color={state.colors.programTitle}
+                    fontSize={state.fontSizes.programTitle}
+                    defaultFontSize={titleTypo.fontSizePx}
+                    minFontSize={14}
+                    maxFontSize={52}
                     textTheme={state.textTheme}
                     onChangeFont={(font) => onChangeFont('programTitle', font)}
                     onChangeColor={(color) =>
                       onChangeColor('programTitle', color)
                     }
+                    onChangeFontSize={(size) =>
+                      onChangeFontSize('programTitle', size)
+                    }
                   />
-                  <div className="flex items-center justify-between gap-2 text-[11px] text-stone-500">
-                    <span>Cỡ chữ tiêu đề ({titleTypo.fontSizePx}px)</span>
-                    {titleTypo.isLongWarning && (
-                      <span className="text-amber-700">
+                  {titleTypo.isLongWarning &&
+                    state.fontSizes.programTitle === null && (
+                      <p className="text-[11px] text-amber-700">
                         Tiêu đề dài — hãy kiểm tra bố cục trên bản xem trước
-                      </span>
+                      </p>
                     )}
-                  </div>
                 </div>
               ) : (
                 <ImageUploadControl
@@ -394,10 +495,10 @@ export function EditorPanel({
             </div>
           </VisibilityFieldCard>
 
-          {/* 6. Event Date and Time */}
+          {/* 7. Event Date and Time */}
           <VisibilityFieldCard
             id="field-event-date"
-            orderNumber={6}
+            orderNumber={7}
             label="Thời gian"
             visible={state.visibility.dateTime}
             onToggleVisibility={(v) => onChangeVisibility('dateTime', v)}
@@ -460,17 +561,22 @@ export function EditorPanel({
                 id="date-time"
                 font={state.fonts.dateTime}
                 color={state.colors.dateTime}
+                fontSize={state.fontSizes.dateTime}
+                defaultFontSize={15}
+                minFontSize={11}
+                maxFontSize={28}
                 textTheme={state.textTheme}
                 onChangeFont={(font) => onChangeFont('dateTime', font)}
                 onChangeColor={(color) => onChangeColor('dateTime', color)}
+                onChangeFontSize={(size) => onChangeFontSize('dateTime', size)}
               />
             </div>
           </VisibilityFieldCard>
 
-          {/* 7. Venue Block (Two lines: Name + Address) */}
+          {/* 8. Venue Block (Two lines: Name + Address) */}
           <VisibilityFieldCard
             id="field-venue-name"
-            orderNumber={7}
+            orderNumber={8}
             label="Địa điểm"
             visible={state.visibility.venue}
             onToggleVisibility={(v) => onChangeVisibility('venue', v)}
@@ -496,9 +602,16 @@ export function EditorPanel({
                   label="Tên địa điểm"
                   font={state.fonts.venueName}
                   color={state.colors.venueName}
+                  fontSize={state.fontSizes.venueName}
+                  defaultFontSize={15}
+                  minFontSize={11}
+                  maxFontSize={28}
                   textTheme={state.textTheme}
                   onChangeFont={(font) => onChangeFont('venueName', font)}
                   onChangeColor={(color) => onChangeColor('venueName', color)}
+                  onChangeFontSize={(size) =>
+                    onChangeFontSize('venueName', size)
+                  }
                 />
                 {state.venueName.trim().length >
                   TEXT_LENGTH_GUIDELINES.venueName && (
@@ -530,10 +643,17 @@ export function EditorPanel({
                   label="Địa chỉ"
                   font={state.fonts.venueAddress}
                   color={state.colors.venueAddress}
+                  fontSize={state.fontSizes.venueAddress}
+                  defaultFontSize={13}
+                  minFontSize={10}
+                  maxFontSize={24}
                   textTheme={state.textTheme}
                   onChangeFont={(font) => onChangeFont('venueAddress', font)}
                   onChangeColor={(color) =>
                     onChangeColor('venueAddress', color)
+                  }
+                  onChangeFontSize={(size) =>
+                    onChangeFontSize('venueAddress', size)
                   }
                 />
                 {state.venueAddress.trim().length >
@@ -566,6 +686,8 @@ export function EditorPanel({
             bodyFont={state.fonts.scheduleBody}
             headingColor={state.colors.scheduleHeading}
             bodyColor={state.colors.scheduleBody}
+            headingFontSize={state.fontSizes.scheduleHeading}
+            bodyFontSize={state.fontSizes.scheduleBody}
             onChangeHeadingFont={(font) =>
               onChangeFont('scheduleHeading', font)
             }
@@ -574,6 +696,12 @@ export function EditorPanel({
               onChangeColor('scheduleHeading', color)
             }
             onChangeBodyColor={(color) => onChangeColor('scheduleBody', color)}
+            onChangeHeadingFontSize={(size) =>
+              onChangeFontSize('scheduleHeading', size)
+            }
+            onChangeBodyFontSize={(size) =>
+              onChangeFontSize('scheduleBody', size)
+            }
             onToggleVisibility={(v) => onChangeVisibility('schedulePanel', v)}
             onChangeItems={(scheduleItems) => onChangeState({ scheduleItems })}
           />

@@ -114,7 +114,8 @@ describe('Export filename and font configuration', () => {
   it('registers local Vietnamese sans, serif, and script font families', () => {
     expect(INVITATION_FONTS.sans.family).toBe('Be Vietnam Pro');
     expect(INVITATION_FONTS.display.family).toBe('Source Serif 4');
-    expect(FONT_OPTIONS.length).toBe(8);
-    expect(REGISTERED_FONT_FACES.length).toBeGreaterThanOrEqual(20);
+    expect(FONT_OPTIONS.length).toBe(9);
+    expect(FONT_OPTIONS.some((f) => f.id === 'mona-sans')).toBe(true);
+    expect(REGISTERED_FONT_FACES.length).toBeGreaterThanOrEqual(25);
   });
 });

@@ -1,4 +1,5 @@
 export type FontOptionId =
+  | 'mona-sans'
   | 'be-vietnam-pro'
   | 'source-serif-4'
   | 'ibm-plex-serif'
@@ -55,6 +56,16 @@ export const FONT_OPTIONS: FontOption[] = [
     license: 'SIL Open Font License 1.1 (OFL)',
   },
   // Sans-serif
+  {
+    id: 'mona-sans',
+    label: 'Mona Sans',
+    description: 'Hiện đại, sắc nét, chuẩn tiêu đề cơ quan/doanh nghiệp',
+    category: 'sans',
+    family: 'Mona Sans',
+    stack: "'Mona Sans', 'Be Vietnam Pro', system-ui, -apple-system, sans-serif",
+    source: 'C:\\Users\\laclu\\Downloads\\Mona_Sans-20261202T030742Z-1-001\\Mona_Sans\\static',
+    license: 'SIL Open Font License 1.1 (OFL)',
+  },
   {
     id: 'be-vietnam-pro',
     label: 'Be Vietnam Pro',
@@ -169,6 +180,12 @@ export const REGISTERED_FONT_FACES: FontFaceConfig[] = [
   { family: 'UTM Avo', weight: 700, style: 'normal', src: '/fonts/utm-avo/UTMAvo-Bold.ttf', format: 'truetype' },
   // SVN-Ameyallinda Signature
   { family: 'SVN-Ameyallinda Signature', weight: 400, style: 'normal', src: '/fonts/svn-ameyallinda/SVN-AmeyallindaSignature.ttf', format: 'truetype' },
+  // Mona Sans
+  { family: 'Mona Sans', weight: 400, style: 'normal', src: '/fonts/mona-sans/MonaSans-Regular.ttf', format: 'truetype' },
+  { family: 'Mona Sans', weight: 400, style: 'italic', src: '/fonts/mona-sans/MonaSans-Italic.ttf', format: 'truetype' },
+  { family: 'Mona Sans', weight: 500, style: 'normal', src: '/fonts/mona-sans/MonaSans-Medium.ttf', format: 'truetype' },
+  { family: 'Mona Sans', weight: 600, style: 'normal', src: '/fonts/mona-sans/MonaSans-SemiBold.ttf', format: 'truetype' },
+  { family: 'Mona Sans', weight: 700, style: 'normal', src: '/fonts/mona-sans/MonaSans-Bold.ttf', format: 'truetype' },
 ];
 
 const VIETNAMESE_LOAD_SAMPLE =

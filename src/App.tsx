@@ -4,6 +4,7 @@ import type {
   ExportScale,
   FieldColors,
   FieldFonts,
+  FieldFontSizes,
   InvitationState,
   VisibilityState,
 } from './types/invitation';
@@ -76,6 +77,21 @@ export function App() {
         ...prev,
         colors: {
           ...prev.colors,
+          [key]: value,
+        },
+      }));
+      setExportSuccess(null);
+      setExportError(null);
+    },
+    [],
+  );
+
+  const handleChangeFontSize = useCallback(
+    <K extends keyof FieldFontSizes>(key: K, value: number | null) => {
+      setState((prev) => ({
+        ...prev,
+        fontSizes: {
+          ...prev.fontSizes,
           [key]: value,
         },
       }));
@@ -198,6 +214,7 @@ export function App() {
             onChangeVisibility={handleChangeVisibility}
             onChangeFont={handleChangeFont}
             onChangeColor={handleChangeColor}
+            onChangeFontSize={handleChangeFontSize}
             scheduleOverflow={scheduleOverflow}
             exportScale={exportScale}
             onChangeExportScale={setExportScale}
