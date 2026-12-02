@@ -21,6 +21,10 @@ import {
 } from '../../utils/typography';
 import { PanelBackgroundLayer } from './PanelBackgroundLayer';
 import { DraggableLayer } from './DraggableLayer';
+import {
+  BlockSurfaceBackdrop,
+  hasActiveBlockSurface,
+} from './BlockSurfaceBackdrop';
 
 interface InvitationInfoPanelProps {
   state: InvitationState;
@@ -224,6 +228,9 @@ export function InvitationInfoPanel({
         }
       : undefined;
 
+  const showBlockSurface =
+    state.format === 'double' && hasActiveBlockSurface(state.panelASurface);
+
   return (
     <div
       className="relative shrink-0 overflow-hidden invitation-font-sans"
@@ -240,28 +247,37 @@ export function InvitationInfoPanel({
 
       {/* Content layer strictly in exact required order */}
       <div
-        className={`relative z-10 flex h-full w-full flex-col justify-center gap-6 px-11 py-12 ${alignItemsClass}`}
+        className={`relative z-10 flex h-full w-full flex-col justify-center px-9 py-10 ${alignItemsClass}`}
         style={overallTransform}
       >
-        {/* Top group: Ministry + Company Name & Company Logo (swappable order) */}
-        {hasTopSection && (
-          <div className={`flex w-full flex-col gap-3 ${alignItemsClass}`}>
-            {state.headerOrder === 'logo-first' ? (
-              <>
-                {logoBlock}
-                {headerTextsBlock}
-              </>
-            ) : (
-              <>
-                {headerTextsBlock}
-                {logoBlock}
-              </>
-            )}
-          </div>
-        )}
+        <div
+          className={`relative flex w-full flex-col justify-center gap-6 ${alignItemsClass} ${
+            showBlockSurface ? 'rounded-2xl px-7 py-8' : 'px-2 py-2'
+          }`}
+        >
+          {showBlockSurface && (
+            <BlockSurfaceBackdrop surface={state.panelASurface} />
+          )}
 
-        {/* Center focal group: Fixed line, Attendee name, Program title */}
-        <div className={`flex w-full flex-col gap-3.5 ${alignItemsClass}`}>
+          {/* Top group: Ministry + Company Name & Company Logo (swappable order) */}
+          {hasTopSection && (
+            <div className={`relative z-10 flex w-full flex-col gap-3 ${alignItemsClass}`}>
+              {state.headerOrder === 'logo-first' ? (
+                <>
+                  {logoBlock}
+                  {headerTextsBlock}
+                </>
+              ) : (
+                <>
+                  {headerTextsBlock}
+                  {logoBlock}
+                </>
+              )}
+            </div>
+          )}
+
+          {/* Center focal group: Fixed line, Attendee name, Program title */}
+          <div className={`relative z-10 flex w-full flex-col gap-3.5 ${alignItemsClass}`}>
           {/* Fixed Invitation Line */}
           {state.visibility.invitationLine && (
             <DraggableLayer
@@ -393,7 +409,7 @@ export function InvitationInfoPanel({
 
         {/* Bottom logistics group: Date & Time, Venue Name, Venue Address */}
         {(state.visibility.dateTime || state.visibility.venue) && (
-          <div className={`flex w-full max-w-[460px] flex-col gap-3 ${alignItemsClass}`}>
+          <div className={`relative z-10 flex w-full max-w-[460px] flex-col gap-3 ${alignItemsClass}`}>
             {/* Event Date and Time */}
             {state.visibility.dateTime &&
               (formattedDateTime ? (
@@ -504,6 +520,7 @@ export function InvitationInfoPanel({
               ))}
           </div>
         )}
+        </div>
       </div>
     </div>
   );

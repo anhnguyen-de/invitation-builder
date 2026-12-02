@@ -6,6 +6,7 @@ import type {
   BackgroundPosition,
   BackgroundSettings,
   CardFormat,
+  ContentBlockSurface,
   TextTheme,
 } from '../../types/invitation';
 import {
@@ -14,6 +15,7 @@ import {
   type BackgroundPreset,
 } from '../../config/sampleBackgrounds';
 import { ImageUploadControl } from './ImageUploadControl';
+import { BlockSurfaceControl } from './BlockSurfaceControl';
 
 interface BackgroundConfigCardProps {
   idPrefix: string;
@@ -248,12 +250,16 @@ interface BackgroundSectionProps {
   sharedBackground: BackgroundSettings;
   panelABackground: BackgroundSettings;
   panelBBackground: BackgroundSettings;
+  panelASurface: ContentBlockSurface;
+  panelBSurface: ContentBlockSurface;
   textTheme: TextTheme;
   overlayOpacity: number;
   onBackgroundModeChange: (mode: BackgroundMode) => void;
   onSharedBackgroundChange: (settings: BackgroundSettings) => void;
   onPanelABackgroundChange: (settings: BackgroundSettings) => void;
   onPanelBBackgroundChange: (settings: BackgroundSettings) => void;
+  onPanelASurfaceChange: (surface: ContentBlockSurface) => void;
+  onPanelBSurfaceChange: (surface: ContentBlockSurface) => void;
   onTextThemeChange: (theme: TextTheme) => void;
   onOverlayOpacityChange: (opacity: number) => void;
 }
@@ -264,12 +270,16 @@ export function BackgroundSection({
   sharedBackground,
   panelABackground,
   panelBBackground,
+  panelASurface,
+  panelBSurface,
   textTheme,
   overlayOpacity,
   onBackgroundModeChange,
   onSharedBackgroundChange,
   onPanelABackgroundChange,
   onPanelBBackgroundChange,
+  onPanelASurfaceChange,
+  onPanelBSurfaceChange,
   onTextThemeChange,
   onOverlayOpacityChange,
 }: BackgroundSectionProps) {
@@ -326,6 +336,24 @@ export function BackgroundSection({
             presetFormat="single"
             settings={panelBBackground}
             onChange={onPanelBBackgroundChange}
+          />
+        </div>
+      )}
+
+      {/* Per-block background & overlay controls for Double-Panel format */}
+      {format === 'double' && (
+        <div className="space-y-2.5">
+          <BlockSurfaceControl
+            idPrefix="panel-a-surface"
+            title="Khung nền & Lớp phủ — Khối thông tin (Mặt 1)"
+            surface={panelASurface}
+            onChange={onPanelASurfaceChange}
+          />
+          <BlockSurfaceControl
+            idPrefix="panel-b-surface"
+            title="Khung nền & Lớp phủ — Nội dung chương trình (Mặt 2)"
+            surface={panelBSurface}
+            onChange={onPanelBSurfaceChange}
           />
         </div>
       )}

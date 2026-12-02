@@ -279,6 +279,8 @@ export function EditorPanel({
           sharedBackground={state.sharedBackground}
           panelABackground={state.panelABackground}
           panelBBackground={state.panelBBackground}
+          panelASurface={state.panelASurface}
+          panelBSurface={state.panelBSurface}
           textTheme={state.textTheme}
           overlayOpacity={state.overlayOpacity}
           onBackgroundModeChange={(backgroundMode) =>
@@ -292,6 +294,12 @@ export function EditorPanel({
           }
           onPanelBBackgroundChange={(panelBBackground) =>
             onChangeState({ panelBBackground })
+          }
+          onPanelASurfaceChange={(panelASurface) =>
+            onChangeState({ panelASurface })
+          }
+          onPanelBSurfaceChange={(panelBSurface) =>
+            onChangeState({ panelBSurface })
           }
           onTextThemeChange={(textTheme) => onChangeState({ textTheme })}
           onOverlayOpacityChange={(overlayOpacity) =>

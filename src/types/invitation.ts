@@ -57,6 +57,19 @@ export interface BackgroundSettings {
   opacity: number; // 0.1 to 1
 }
 
+export type SurfaceBgType = 'none' | 'color';
+export type SurfaceOverlayType = 'none' | 'color' | 'image';
+
+export interface ContentBlockSurface {
+  bgType: SurfaceBgType;
+  bgColor: string;
+  bgOpacity: number; // 0 to 1
+  overlayType: SurfaceOverlayType;
+  overlayColor: string;
+  overlayImage: UploadedImage | null;
+  overlayOpacity: number; // 0 to 1
+}
+
 export interface ScheduleItem {
   id: string;
   time: string; // HH:mm (24-hour)
@@ -150,6 +163,10 @@ export interface InvitationState {
   panelABackground: BackgroundSettings;
   panelBBackground: BackgroundSettings;
 
+  // Double-panel per-block background & overlay surfaces
+  panelASurface: ContentBlockSurface;
+  panelBSurface: ContentBlockSurface;
+
   // Readability over custom backgrounds
   textTheme: TextTheme;
   overlayOpacity: number; // 0 to 0.6
@@ -184,6 +201,16 @@ export const INITIAL_BACKGROUND: BackgroundSettings = {
   fit: 'cover',
   position: 'center',
   opacity: 1,
+};
+
+export const INITIAL_BLOCK_SURFACE: ContentBlockSurface = {
+  bgType: 'none',
+  bgColor: '#ffffff',
+  bgOpacity: 0.85,
+  overlayType: 'none',
+  overlayColor: '#000000',
+  overlayImage: null,
+  overlayOpacity: 0.25,
 };
 
 export const DEFAULT_FIELD_FONTS: FieldFonts = {
@@ -262,6 +289,8 @@ export const INITIAL_INVITATION_STATE: InvitationState = {
   sharedBackground: { ...INITIAL_BACKGROUND },
   panelABackground: { ...INITIAL_BACKGROUND },
   panelBBackground: { ...INITIAL_BACKGROUND },
+  panelASurface: { ...INITIAL_BLOCK_SURFACE },
+  panelBSurface: { ...INITIAL_BLOCK_SURFACE },
   textTheme: 'dark',
   overlayOpacity: 0,
   fonts: { ...DEFAULT_FIELD_FONTS },

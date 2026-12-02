@@ -13,6 +13,10 @@ import {
 import { getFontStack } from '../../config/fonts';
 import { PanelBackgroundLayer } from './PanelBackgroundLayer';
 import { DraggableLayer } from './DraggableLayer';
+import {
+  BlockSurfaceBackdrop,
+  hasActiveBlockSurface,
+} from './BlockSurfaceBackdrop';
 
 interface SchedulePanelProps {
   state: InvitationState;
@@ -102,7 +106,7 @@ export function SchedulePanel({
       {state.visibility.schedulePanel && (
         <div
           ref={containerRef}
-          className="relative z-10 flex h-full w-full flex-col px-11 py-12"
+          className="relative z-10 flex h-full w-full flex-col px-9 py-10"
         >
           <DraggableLayer
             offset={state.offsets.schedulePanel}
@@ -116,30 +120,41 @@ export function SchedulePanel({
             }
             className="w-full"
           >
-            <div ref={contentRef} className="flex flex-col">
-            {/* Fixed Heading */}
-            <div className={`border-b pb-4 text-center ${dividerColor}`}>
-              <h2
-                className={`font-bold tracking-tight ${primaryText}`}
+            <div
+              ref={contentRef}
+              className={`relative flex flex-col ${
+                hasActiveBlockSurface(state.panelBSurface)
+                  ? 'rounded-2xl px-7 py-7'
+                  : 'px-2 py-2'
+              }`}
+            >
+              {hasActiveBlockSurface(state.panelBSurface) && (
+                <BlockSurfaceBackdrop surface={state.panelBSurface} />
+              )}
+
+              {/* Fixed Heading */}
+              <div className={`relative z-10 border-b pb-4 text-center ${dividerColor}`}>
+                <h2
+                  className={`font-bold tracking-tight ${primaryText}`}
+                  style={{
+                    fontFamily: getFontStack(state.fonts.scheduleHeading),
+                    fontSize: `${state.fontSizes.scheduleHeading ?? 24}px`,
+                    lineHeight: 1.25,
+                    color: state.colors.scheduleHeading || undefined,
+                  }}
+                >
+                  {FIXED_SCHEDULE_HEADING}
+                </h2>
+              </div>
+
+              {/* Schedule Rows */}
+              <div
+                className={`relative z-10 ${isDense ? 'mt-4 divide-y' : 'mt-6 divide-y'}`}
                 style={{
-                  fontFamily: getFontStack(state.fonts.scheduleHeading),
-                  fontSize: `${state.fontSizes.scheduleHeading ?? 24}px`,
-                  lineHeight: 1.25,
-                  color: state.colors.scheduleHeading || undefined,
+                  fontFamily: getFontStack(state.fonts.scheduleBody),
+                  color: state.colors.scheduleBody || undefined,
                 }}
               >
-                {FIXED_SCHEDULE_HEADING}
-              </h2>
-            </div>
-
-            {/* Schedule Rows */}
-            <div
-              className={isDense ? 'mt-4 divide-y' : 'mt-6 divide-y'}
-              style={{
-                fontFamily: getFontStack(state.fonts.scheduleBody),
-                color: state.colors.scheduleBody || undefined,
-              }}
-            >
               {rowsToRender.length === 0 ? (
                 isPreview ? (
                   <div
