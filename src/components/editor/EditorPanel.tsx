@@ -27,7 +27,7 @@ import type {
   VisibilityState,
 } from '../../types/invitation';
 import {
-  FIXED_ATTEND_LINE,
+  ATTEND_LINE_OPTIONS,
   FIXED_COMPANY_NAME,
   FIXED_DEPARTMENT_NAME,
   FIXED_INVITATION_LINE,
@@ -551,30 +551,52 @@ export function EditorPanel({
             )}
           </VisibilityFieldCard>
 
-          {/* 7. Fixed Attend Line ("Tham dự") */}
+          {/* 7. Selectable Attend Line */}
           <VisibilityFieldCard
             id="field-attend-line"
             orderNumber={7}
-            label={FIXED_ATTEND_LINE}
-            description="Dòng dẫn cố định giữa tên khách mời và tên chương trình"
+            label="Lời dẫn tham dự"
+            description="Hiển thị giữa tên khách mời và tên chương trình"
             visible={state.visibility.attendLine}
             onToggleVisibility={(v) => onChangeVisibility('attendLine', v)}
           >
-            <FontAndColorControl
-              id="attend-line"
-              font={state.fonts.attendLine}
-              color={state.colors.attendLine}
-              fontSize={state.fontSizes.attendLine}
-              defaultFontSize={
-                state.fonts.attendLine === 'svn-ameyallinda' ? 24 : 15
-              }
-              minFontSize={11}
-              maxFontSize={36}
-              textTheme={state.textTheme}
-              onChangeFont={(font) => onChangeFont('attendLine', font)}
-              onChangeColor={(color) => onChangeColor('attendLine', color)}
-              onChangeFontSize={(size) => onChangeFontSize('attendLine', size)}
-            />
+            <div className="space-y-2">
+              <div className="grid grid-cols-2 gap-1.5">
+                {ATTEND_LINE_OPTIONS.map((option) => (
+                  <button
+                    key={option}
+                    type="button"
+                    aria-pressed={state.attendLineText === option}
+                    onClick={() => onChangeState({ attendLineText: option })}
+                    className={`rounded-lg border px-2.5 py-1.5 text-xs font-medium transition cursor-pointer ${
+                      state.attendLineText === option
+                        ? 'border-stone-900 bg-stone-900 text-white shadow-xs'
+                        : 'border-stone-200 bg-white text-stone-700 hover:border-stone-400'
+                    }`}
+                  >
+                    {option}
+                  </button>
+                ))}
+              </div>
+
+              <FontAndColorControl
+                id="attend-line"
+                font={state.fonts.attendLine}
+                color={state.colors.attendLine}
+                fontSize={state.fontSizes.attendLine}
+                defaultFontSize={
+                  state.fonts.attendLine === 'svn-ameyallinda' ? 24 : 15
+                }
+                minFontSize={11}
+                maxFontSize={36}
+                textTheme={state.textTheme}
+                onChangeFont={(font) => onChangeFont('attendLine', font)}
+                onChangeColor={(color) => onChangeColor('attendLine', color)}
+                onChangeFontSize={(size) =>
+                  onChangeFontSize('attendLine', size)
+                }
+              />
+            </div>
           </VisibilityFieldCard>
 
           {/* 8. Program / Event Title (Text or Image Mode) */}

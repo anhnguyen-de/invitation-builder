@@ -163,6 +163,7 @@ export interface InvitationState {
   companyLogoHeight: number; // 40 to 150 px (aspect ratio preserved)
   // Fixed line: "Trân trọng kính mời"
   attendeeName: string;
+  attendLineText: AttendLineOption;
 
   titleMode: TitleMode;
   programTitleText: string;
@@ -210,7 +211,14 @@ export const FIXED_COMPANY_NAME =
   'TỔNG CÔNG TY CÔNG NGHỆ CÔNG NGHIỆP TOÀN CẦU';
 export const FIXED_DEPARTMENT_NAME = 'Phòng Phát triển Dự án 2';
 export const FIXED_INVITATION_LINE = 'Trân trọng kính mời';
-export const FIXED_ATTEND_LINE = 'Tham dự';
+export const ATTEND_LINE_OPTIONS = [
+  'Tham dự',
+  'Đến tham dự',
+  'Tới tham dự',
+  'Tham dự chương trình',
+] as const;
+export type AttendLineOption = (typeof ATTEND_LINE_OPTIONS)[number];
+export const FIXED_ATTEND_LINE: AttendLineOption = 'Tham dự';
 export const FIXED_SCHEDULE_HEADING = 'Nội dung chương trình';
 
 // Base logical dimensions for a single panel (A5-like portrait proportion)
@@ -323,6 +331,7 @@ export const INITIAL_INVITATION_STATE: InvitationState = {
   companyLogo: null,
   companyLogoHeight: DEFAULT_LOGO_HEIGHT,
   attendeeName: '',
+  attendLineText: FIXED_ATTEND_LINE,
   titleMode: 'text',
   programTitleText: '',
   programTitleImage: null,

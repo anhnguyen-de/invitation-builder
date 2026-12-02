@@ -348,13 +348,13 @@ export function InvitationInfoPanel({
               )
             ))}
 
-          {/* Fixed Attend Line ("Tham dự") between Attendee Name and Program Title */}
+          {/* Selectable Attend Line ("Tham dự" / "Đến tham dự" / "Tới tham dự" / "Tham dự chương trình") */}
           {state.visibility.attendLine && (
             <DraggableLayer
               offset={state.offsets.attendLine}
               mode={mode}
               previewScale={previewScale}
-              label={FIXED_ATTEND_LINE}
+              label={state.attendLineText || FIXED_ATTEND_LINE}
               onChangeOffset={bindDrag('attendLine')}
             >
               <p
@@ -366,7 +366,7 @@ export function InvitationInfoPanel({
                   ...getTextColorStyle(state.colors.attendLine),
                 }}
               >
-                {FIXED_ATTEND_LINE}
+                {state.attendLineText || FIXED_ATTEND_LINE}
               </p>
             </DraggableLayer>
           )}
