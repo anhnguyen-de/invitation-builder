@@ -1,4 +1,8 @@
-import type { InvitationState } from '../../types/invitation';
+import type {
+  BlockOffset,
+  InvitationState,
+  MovableBlockKey,
+} from '../../types/invitation';
 import { PANEL_HEIGHT, PANEL_WIDTH } from '../../types/invitation';
 import { InvitationInfoPanel } from './InvitationInfoPanel';
 import { SchedulePanel } from './SchedulePanel';
@@ -9,7 +13,9 @@ interface InvitationArtworkProps {
   state: InvitationState;
   mode: 'preview' | 'export';
   renderTarget?: ArtworkRenderTarget;
+  previewScale?: number;
   onScheduleOverflowChange?: (isOverflowing: boolean) => void;
+  onChangeBlockOffset?: (key: MovableBlockKey, offset: BlockOffset) => void;
 }
 
 export function getArtworkDimensions(
@@ -26,7 +32,9 @@ export function InvitationArtwork({
   state,
   mode,
   renderTarget = 'full',
+  previewScale = 1,
   onScheduleOverflowChange,
+  onChangeBlockOffset,
 }: InvitationArtworkProps) {
   const panelABackground =
     state.format === 'double' && state.backgroundMode === 'separate'
@@ -59,6 +67,8 @@ export function InvitationArtwork({
           state={state}
           background={panelABackground}
           mode={mode}
+          previewScale={previewScale}
+          onChangeBlockOffset={onChangeBlockOffset}
         />
       )}
 
@@ -67,7 +77,9 @@ export function InvitationArtwork({
           state={state}
           background={panelBBackground}
           mode={mode}
+          previewScale={previewScale}
           onOverflowChange={onScheduleOverflowChange}
+          onChangeBlockOffset={onChangeBlockOffset}
         />
       )}
 

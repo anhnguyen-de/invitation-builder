@@ -1,15 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Download, Loader2, RotateCcw } from 'lucide-react';
 import type {
+  BlockOffset,
   ExportScale,
   FieldColors,
   FieldFonts,
   FieldFontSizes,
   InvitationState,
+  MovableBlockKey,
   VisibilityState,
 } from './types/invitation';
 import type { FontOptionId } from './config/fonts';
-import { INITIAL_INVITATION_STATE } from './types/invitation';
+import {
+  DEFAULT_BLOCK_OFFSETS,
+  INITIAL_INVITATION_STATE,
+} from './types/invitation';
 import { preloadInvitationFonts } from './config/fonts';
 import { EditorPanel, type ExportTarget } from './components/editor/EditorPanel';
 import { PreviewStage } from './components/preview/PreviewStage';
@@ -100,6 +105,42 @@ export function App() {
     },
     [],
   );
+
+  const handleChangeBlockOffset = useCallback(
+    (key: MovableBlockKey, offset: BlockOffset) => {
+      setState((prev) => ({
+        ...prev,
+        offsets: {
+          ...prev.offsets,
+          [key]: offset,
+        },
+      }));
+      setExportSuccess(null);
+      setExportError(null);
+    },
+    [],
+  );
+
+  const handleResetPositions = useCallback(() => {
+    setState((prev) => ({
+      ...prev,
+      contentAlign: 'center',
+      contentOffset: { x: 0, y: 0 },
+      offsets: {
+        ministryName: { ...DEFAULT_BLOCK_OFFSETS.ministryName },
+        companyName: { ...DEFAULT_BLOCK_OFFSETS.companyName },
+        companyLogo: { ...DEFAULT_BLOCK_OFFSETS.companyLogo },
+        invitationLine: { ...DEFAULT_BLOCK_OFFSETS.invitationLine },
+        attendeeName: { ...DEFAULT_BLOCK_OFFSETS.attendeeName },
+        programTitle: { ...DEFAULT_BLOCK_OFFSETS.programTitle },
+        dateTime: { ...DEFAULT_BLOCK_OFFSETS.dateTime },
+        venue: { ...DEFAULT_BLOCK_OFFSETS.venue },
+        schedulePanel: { ...DEFAULT_BLOCK_OFFSETS.schedulePanel },
+      },
+    }));
+    setExportSuccess(null);
+    setExportError(null);
+  }, []);
 
   const handleReset = useCallback(() => {
     setState(INITIAL_INVITATION_STATE);
@@ -215,6 +256,7 @@ export function App() {
             onChangeFont={handleChangeFont}
             onChangeColor={handleChangeColor}
             onChangeFontSize={handleChangeFontSize}
+            onResetPositions={handleResetPositions}
             scheduleOverflow={scheduleOverflow}
             exportScale={exportScale}
             onChangeExportScale={setExportScale}
@@ -235,6 +277,7 @@ export function App() {
             exportScale={exportScale}
             scheduleOverflow={scheduleOverflow}
             onScheduleOverflowChange={setScheduleOverflow}
+            onChangeBlockOffset={handleChangeBlockOffset}
           />
         </section>
       </main>

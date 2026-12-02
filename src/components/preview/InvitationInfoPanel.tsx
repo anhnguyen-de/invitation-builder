@@ -1,4 +1,9 @@
-import type { BackgroundSettings, InvitationState } from '../../types/invitation';
+import type {
+  BackgroundSettings,
+  BlockOffset,
+  InvitationState,
+  MovableBlockKey,
+} from '../../types/invitation';
 import {
   FIXED_COMPANY_NAME,
   FIXED_INVITATION_LINE,
@@ -14,17 +19,22 @@ import {
   getProgramTitleTypography,
 } from '../../utils/typography';
 import { PanelBackgroundLayer } from './PanelBackgroundLayer';
+import { DraggableLayer } from './DraggableLayer';
 
 interface InvitationInfoPanelProps {
   state: InvitationState;
   background: BackgroundSettings;
   mode: 'preview' | 'export';
+  previewScale?: number;
+  onChangeBlockOffset?: (key: MovableBlockKey, offset: BlockOffset) => void;
 }
 
 export function InvitationInfoPanel({
   state,
   background,
   mode,
+  previewScale = 1,
+  onChangeBlockOffset,
 }: InvitationInfoPanelProps) {
   const isPreview = mode === 'preview';
   const isDarkText = state.textTheme === 'dark';
@@ -36,6 +46,20 @@ export function InvitationInfoPanel({
   const placeholderClass = isDarkText
     ? 'border-stone-400/60 text-stone-400 bg-stone-900/[0.03]'
     : 'border-white/40 text-white/60 bg-white/10';
+
+  const alignItemsClass =
+    state.contentAlign === 'left'
+      ? 'items-start text-left'
+      : state.contentAlign === 'right'
+        ? 'items-end text-right'
+        : 'items-center text-center';
+
+  const justifyLogoClass =
+    state.contentAlign === 'left'
+      ? 'justify-start'
+      : state.contentAlign === 'right'
+        ? 'justify-end'
+        : 'justify-center';
 
   const companyName = state.companyName.trim() || FIXED_COMPANY_NAME;
   const attendeeName = state.attendeeName.trim();
@@ -64,63 +88,112 @@ export function InvitationInfoPanel({
     state.visibility.ministryName || state.visibility.companyName;
   const hasTopSection = hasHeaderTexts || state.visibility.companyLogo;
 
+  const bindDrag = (key: MovableBlockKey) =>
+    onChangeBlockOffset
+      ? (offset: BlockOffset) => onChangeBlockOffset(key, offset)
+      : undefined;
+
   const headerTextsBlock = hasHeaderTexts ? (
-    <div className="flex w-full flex-col items-center gap-1">
+    <div className={`flex w-full flex-col gap-1 ${alignItemsClass}`}>
       {state.visibility.ministryName && (
-        <p
-          className={`w-full max-w-[460px] font-semibold uppercase tracking-[0.14em] break-words text-balance ${secondaryText}`}
-          style={{
-            fontFamily: getFontStack(state.fonts.ministryName),
-            fontSize: `${ministrySize}px`,
-            lineHeight: 1.3,
-            color: state.colors.ministryName || undefined,
-          }}
+        <DraggableLayer
+          offset={state.offsets.ministryName}
+          mode={mode}
+          previewScale={previewScale}
+          label={FIXED_MINISTRY_NAME}
+          onChangeOffset={bindDrag('ministryName')}
+          className="w-full max-w-[460px]"
         >
-          {FIXED_MINISTRY_NAME}
-        </p>
+          <p
+            className={`w-full font-semibold uppercase tracking-[0.14em] break-words text-balance ${secondaryText}`}
+            style={{
+              fontFamily: getFontStack(state.fonts.ministryName),
+              fontSize: `${ministrySize}px`,
+              lineHeight: 1.3,
+              color: state.colors.ministryName || undefined,
+            }}
+          >
+            {FIXED_MINISTRY_NAME}
+          </p>
+        </DraggableLayer>
       )}
 
       {state.visibility.companyName && (
-        <p
-          className={`w-full max-w-[468px] font-bold uppercase tracking-[0.08em] break-words text-balance ${primaryText}`}
-          style={{
-            fontFamily: getFontStack(state.fonts.companyName),
-            fontSize: `${companySize}px`,
-            lineHeight: companyTypo.lineHeight,
-            color: state.colors.companyName || undefined,
-          }}
+        <DraggableLayer
+          offset={state.offsets.companyName}
+          mode={mode}
+          previewScale={previewScale}
+          label="Tên công ty"
+          onChangeOffset={bindDrag('companyName')}
+          className="w-full max-w-[468px]"
         >
-          {companyName}
-        </p>
+          <p
+            className={`w-full font-bold uppercase tracking-[0.08em] break-words text-balance ${primaryText}`}
+            style={{
+              fontFamily: getFontStack(state.fonts.companyName),
+              fontSize: `${companySize}px`,
+              lineHeight: companyTypo.lineHeight,
+              color: state.colors.companyName || undefined,
+            }}
+          >
+            {companyName}
+          </p>
+        </DraggableLayer>
       )}
     </div>
   ) : null;
 
   const logoBlock = state.visibility.companyLogo
     ? state.companyLogo ? (
-        <div
-          className="flex w-full items-center justify-center"
-          style={{
-            height: `${state.companyLogoHeight}px`,
-            maxWidth: `${Math.min(440, Math.round(state.companyLogoHeight * 3.4))}px`,
-          }}
+        <DraggableLayer
+          offset={state.offsets.companyLogo}
+          mode={mode}
+          previewScale={previewScale}
+          label="Logo công ty"
+          onChangeOffset={bindDrag('companyLogo')}
+          className="w-full flex"
         >
-          <img
-            src={state.companyLogo.dataUrl}
-            alt={companyName}
-            className="max-h-full max-w-full object-contain"
-          />
-        </div>
+          <div
+            className={`flex w-full items-center ${justifyLogoClass}`}
+            style={{
+              height: `${state.companyLogoHeight}px`,
+            }}
+          >
+            <img
+              src={state.companyLogo.dataUrl}
+              alt={companyName}
+              style={{
+                maxWidth: `${Math.min(440, Math.round(state.companyLogoHeight * 3.4))}px`,
+              }}
+              className="max-h-full object-contain pointer-events-none"
+            />
+          </div>
+        </DraggableLayer>
       ) : (
         isPreview && (
-          <div
-            className={`flex h-14 w-36 items-center justify-center rounded border border-dashed text-xs ${placeholderClass}`}
+          <DraggableLayer
+            offset={state.offsets.companyLogo}
+            mode={mode}
+            previewScale={previewScale}
+            label="Logo công ty"
+            onChangeOffset={bindDrag('companyLogo')}
           >
-            Logo công ty
-          </div>
+            <div
+              className={`flex h-14 w-36 items-center justify-center rounded border border-dashed text-xs ${placeholderClass}`}
+            >
+              Logo công ty
+            </div>
+          </DraggableLayer>
         )
       )
     : null;
+
+  const overallTransform =
+    state.contentOffset.x !== 0 || state.contentOffset.y !== 0
+      ? {
+          transform: `translate(${state.contentOffset.x}px, ${state.contentOffset.y}px)`,
+        }
+      : undefined;
 
   return (
     <div
@@ -134,10 +207,13 @@ export function InvitationInfoPanel({
       />
 
       {/* Content layer strictly in exact required order */}
-      <div className="relative z-10 flex h-full w-full flex-col items-center justify-center gap-6 px-11 py-12 text-center">
+      <div
+        className={`relative z-10 flex h-full w-full flex-col justify-center gap-6 px-11 py-12 ${alignItemsClass}`}
+        style={overallTransform}
+      >
         {/* Top group: Ministry + Company Name & Company Logo (swappable order) */}
         {hasTopSection && (
-          <div className="flex w-full flex-col items-center gap-3">
+          <div className={`flex w-full flex-col gap-3 ${alignItemsClass}`}>
             {state.headerOrder === 'logo-first' ? (
               <>
                 {logoBlock}
@@ -153,44 +229,69 @@ export function InvitationInfoPanel({
         )}
 
         {/* Center focal group: Fixed line, Attendee name, Program title */}
-        <div className="flex w-full flex-col items-center gap-3.5">
+        <div className={`flex w-full flex-col gap-3.5 ${alignItemsClass}`}>
           {/* Fixed Invitation Line */}
           {state.visibility.invitationLine && (
-            <p
-              className={`font-medium tracking-[0.06em] ${mutedText}`}
-              style={{
-                fontFamily: getFontStack(state.fonts.invitationLine),
-                fontSize: `${invitationLineSize}px`,
-                lineHeight: 1.35,
-                color: state.colors.invitationLine || undefined,
-              }}
+            <DraggableLayer
+              offset={state.offsets.invitationLine}
+              mode={mode}
+              previewScale={previewScale}
+              label={FIXED_INVITATION_LINE}
+              onChangeOffset={bindDrag('invitationLine')}
             >
-              {FIXED_INVITATION_LINE}
-            </p>
+              <p
+                className={`font-medium tracking-[0.06em] ${mutedText}`}
+                style={{
+                  fontFamily: getFontStack(state.fonts.invitationLine),
+                  fontSize: `${invitationLineSize}px`,
+                  lineHeight: 1.35,
+                  color: state.colors.invitationLine || undefined,
+                }}
+              >
+                {FIXED_INVITATION_LINE}
+              </p>
+            </DraggableLayer>
           )}
 
           {/* Attendee Name (responsive typography + manual size override) */}
           {state.visibility.attendeeName &&
             (attendeeName ? (
-              <h2
-                className={`w-full max-w-[460px] font-semibold break-words text-balance ${primaryText}`}
-                style={{
-                  fontFamily: getFontStack(state.fonts.attendeeName),
-                  fontSize: `${attendeeSize}px`,
-                  lineHeight: attendeeTypo.lineHeight,
-                  color: state.colors.attendeeName || undefined,
-                }}
+              <DraggableLayer
+                offset={state.offsets.attendeeName}
+                mode={mode}
+                previewScale={previewScale}
+                label="Tên người tham dự"
+                onChangeOffset={bindDrag('attendeeName')}
+                className="w-full max-w-[460px]"
               >
-                {attendeeName}
-              </h2>
+                <h2
+                  className={`w-full font-semibold break-words text-balance ${primaryText}`}
+                  style={{
+                    fontFamily: getFontStack(state.fonts.attendeeName),
+                    fontSize: `${attendeeSize}px`,
+                    lineHeight: attendeeTypo.lineHeight,
+                    color: state.colors.attendeeName || undefined,
+                  }}
+                >
+                  {attendeeName}
+                </h2>
+              </DraggableLayer>
             ) : (
               isPreview && (
-                <div
-                  className={`rounded border border-dashed px-4 py-2 text-base ${placeholderClass}`}
-                  style={{ fontFamily: getFontStack(state.fonts.attendeeName) }}
+                <DraggableLayer
+                  offset={state.offsets.attendeeName}
+                  mode={mode}
+                  previewScale={previewScale}
+                  label="Tên người tham dự"
+                  onChangeOffset={bindDrag('attendeeName')}
                 >
-                  Tên người tham dự
-                </div>
+                  <div
+                    className={`rounded border border-dashed px-4 py-2 text-base ${placeholderClass}`}
+                    style={{ fontFamily: getFontStack(state.fonts.attendeeName) }}
+                  >
+                    Tên người tham dự
+                  </div>
+                </DraggableLayer>
               )
             ))}
 
@@ -202,7 +303,14 @@ export function InvitationInfoPanel({
 
           {/* Program / Event Title (Text or Image mode) */}
           {state.visibility.programTitle && (
-            <div className="flex w-full max-w-[468px] flex-col items-center justify-center">
+            <DraggableLayer
+              offset={state.offsets.programTitle}
+              mode={mode}
+              previewScale={previewScale}
+              label="Tên chương trình"
+              onChangeOffset={bindDrag('programTitle')}
+              className={`flex w-full max-w-[468px] flex-col ${alignItemsClass}`}
+            >
               {state.titleMode === 'text' ? (
                 programTitleText ? (
                   <h1
@@ -229,11 +337,13 @@ export function InvitationInfoPanel({
                   )
                 )
               ) : state.programTitleImage ? (
-                <div className="flex max-h-[168px] w-full items-center justify-center">
+                <div
+                  className={`flex max-h-[168px] w-full items-center ${justifyLogoClass}`}
+                >
                   <img
                     src={state.programTitleImage.dataUrl}
                     alt="Tiêu đề chương trình"
-                    className="max-h-[168px] max-w-full object-contain"
+                    className="max-h-[168px] max-w-full object-contain pointer-events-none"
                   />
                 </div>
               ) : (
@@ -245,85 +355,119 @@ export function InvitationInfoPanel({
                   </div>
                 )
               )}
-            </div>
+            </DraggableLayer>
           )}
         </div>
 
         {/* Bottom logistics group: Date & Time, Venue Name, Venue Address */}
         {(state.visibility.dateTime || state.visibility.venue) && (
-          <div className="flex w-full max-w-[460px] flex-col items-center gap-3">
+          <div className={`flex w-full max-w-[460px] flex-col gap-3 ${alignItemsClass}`}>
             {/* Event Date and Time */}
             {state.visibility.dateTime &&
               (formattedDateTime ? (
-                <div
-                  className={`w-full border-y py-2.5 font-semibold tracking-[0.04em] tabular-nums ${dividerColor} ${primaryText}`}
-                  style={{
-                    fontFamily: getFontStack(state.fonts.dateTime),
-                    fontSize: `${dateTimeSize}px`,
-                    lineHeight: 1.4,
-                    color: state.colors.dateTime || undefined,
-                  }}
+                <DraggableLayer
+                  offset={state.offsets.dateTime}
+                  mode={mode}
+                  previewScale={previewScale}
+                  label="Thời gian"
+                  onChangeOffset={bindDrag('dateTime')}
+                  className="w-full"
                 >
-                  {formattedDateTime}
-                </div>
+                  <div
+                    className={`w-full border-y py-2.5 font-semibold tracking-[0.04em] tabular-nums ${dividerColor} ${primaryText}`}
+                    style={{
+                      fontFamily: getFontStack(state.fonts.dateTime),
+                      fontSize: `${dateTimeSize}px`,
+                      lineHeight: 1.4,
+                      color: state.colors.dateTime || undefined,
+                    }}
+                  >
+                    {formattedDateTime}
+                  </div>
+                </DraggableLayer>
               ) : (
                 isPreview && (
-                  <div
-                    className={`rounded border border-dashed px-3.5 py-1.5 text-xs ${placeholderClass}`}
-                    style={{ fontFamily: getFontStack(state.fonts.dateTime) }}
+                  <DraggableLayer
+                    offset={state.offsets.dateTime}
+                    mode={mode}
+                    previewScale={previewScale}
+                    label="Thời gian"
+                    onChangeOffset={bindDrag('dateTime')}
                   >
-                    Thứ | Giờ:phút | Ngày/Tháng/Năm
-                  </div>
+                    <div
+                      className={`rounded border border-dashed px-3.5 py-1.5 text-xs ${placeholderClass}`}
+                      style={{ fontFamily: getFontStack(state.fonts.dateTime) }}
+                    >
+                      Thứ | Giờ:phút | Ngày/Tháng/Năm
+                    </div>
+                  </DraggableLayer>
                 )
               ))}
 
             {/* Venue Name + Venue Address */}
             {state.visibility.venue &&
               (hasVenueContent ? (
-                <div className="w-full space-y-1">
-                  {venueName && (
-                    <p
-                      className={`font-semibold leading-snug break-words text-balance ${primaryText}`}
-                      style={{
-                        fontFamily: getFontStack(state.fonts.venueName),
-                        fontSize: `${venueNameSize}px`,
-                        color: state.colors.venueName || undefined,
-                      }}
-                    >
-                      {venueName}
-                    </p>
-                  )}
-                  {venueAddress && (
-                    <p
-                      className={`leading-relaxed break-words text-balance ${secondaryText}`}
-                      style={{
-                        fontFamily: getFontStack(state.fonts.venueAddress),
-                        fontSize: `${venueAddressSize}px`,
-                        color: state.colors.venueAddress || undefined,
-                      }}
-                    >
-                      {venueAddress}
-                    </p>
-                  )}
-                </div>
+                <DraggableLayer
+                  offset={state.offsets.venue}
+                  mode={mode}
+                  previewScale={previewScale}
+                  label="Địa điểm"
+                  onChangeOffset={bindDrag('venue')}
+                  className="w-full"
+                >
+                  <div className="w-full space-y-1">
+                    {venueName && (
+                      <p
+                        className={`font-semibold leading-snug break-words text-balance ${primaryText}`}
+                        style={{
+                          fontFamily: getFontStack(state.fonts.venueName),
+                          fontSize: `${venueNameSize}px`,
+                          color: state.colors.venueName || undefined,
+                        }}
+                      >
+                        {venueName}
+                      </p>
+                    )}
+                    {venueAddress && (
+                      <p
+                        className={`leading-relaxed break-words text-balance ${secondaryText}`}
+                        style={{
+                          fontFamily: getFontStack(state.fonts.venueAddress),
+                          fontSize: `${venueAddressSize}px`,
+                          color: state.colors.venueAddress || undefined,
+                        }}
+                      >
+                        {venueAddress}
+                      </p>
+                    )}
+                  </div>
+                </DraggableLayer>
               ) : (
                 isPreview && (
-                  <div className="flex flex-col items-center gap-1.5">
-                    <div
-                      className={`rounded border border-dashed px-3 py-1 text-xs font-medium ${placeholderClass}`}
-                      style={{ fontFamily: getFontStack(state.fonts.venueName) }}
-                    >
-                      Tên địa điểm
+                  <DraggableLayer
+                    offset={state.offsets.venue}
+                    mode={mode}
+                    previewScale={previewScale}
+                    label="Địa điểm"
+                    onChangeOffset={bindDrag('venue')}
+                  >
+                    <div className={`flex flex-col gap-1.5 ${alignItemsClass}`}>
+                      <div
+                        className={`rounded border border-dashed px-3 py-1 text-xs font-medium ${placeholderClass}`}
+                        style={{ fontFamily: getFontStack(state.fonts.venueName) }}
+                      >
+                        Tên địa điểm
+                      </div>
+                      <div
+                        className={`rounded border border-dashed px-3 py-0.5 text-[11px] ${placeholderClass}`}
+                        style={{
+                          fontFamily: getFontStack(state.fonts.venueAddress),
+                        }}
+                      >
+                        Địa chỉ
+                      </div>
                     </div>
-                    <div
-                      className={`rounded border border-dashed px-3 py-0.5 text-[11px] ${placeholderClass}`}
-                      style={{
-                        fontFamily: getFontStack(state.fonts.venueAddress),
-                      }}
-                    >
-                      Địa chỉ
-                    </div>
-                  </div>
+                  </DraggableLayer>
                 )
               ))}
           </div>

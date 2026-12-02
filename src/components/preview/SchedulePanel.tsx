@@ -1,5 +1,10 @@
 import { useEffect, useRef } from 'react';
-import type { BackgroundSettings, InvitationState } from '../../types/invitation';
+import type {
+  BackgroundSettings,
+  BlockOffset,
+  InvitationState,
+  MovableBlockKey,
+} from '../../types/invitation';
 import {
   FIXED_SCHEDULE_HEADING,
   PANEL_HEIGHT,
@@ -7,19 +12,24 @@ import {
 } from '../../types/invitation';
 import { getFontStack } from '../../config/fonts';
 import { PanelBackgroundLayer } from './PanelBackgroundLayer';
+import { DraggableLayer } from './DraggableLayer';
 
 interface SchedulePanelProps {
   state: InvitationState;
   background: BackgroundSettings;
   mode: 'preview' | 'export';
+  previewScale?: number;
   onOverflowChange?: (isOverflowing: boolean) => void;
+  onChangeBlockOffset?: (key: MovableBlockKey, offset: BlockOffset) => void;
 }
 
 export function SchedulePanel({
   state,
   background,
   mode,
+  previewScale = 1,
   onOverflowChange,
+  onChangeBlockOffset,
 }: SchedulePanelProps) {
   const isPreview = mode === 'preview';
   const isDarkText = state.textTheme === 'dark';
@@ -89,7 +99,19 @@ export function SchedulePanel({
           ref={containerRef}
           className="relative z-10 flex h-full w-full flex-col px-11 py-12"
         >
-          <div ref={contentRef} className="flex flex-col">
+          <DraggableLayer
+            offset={state.offsets.schedulePanel}
+            mode={mode}
+            previewScale={previewScale}
+            label={FIXED_SCHEDULE_HEADING}
+            onChangeOffset={
+              onChangeBlockOffset
+                ? (offset) => onChangeBlockOffset('schedulePanel', offset)
+                : undefined
+            }
+            className="w-full"
+          >
+            <div ref={contentRef} className="flex flex-col">
             {/* Fixed Heading */}
             <div className={`border-b pb-4 text-center ${dividerColor}`}>
               <h2
@@ -169,6 +191,7 @@ export function SchedulePanel({
               )}
             </div>
           </div>
+          </DraggableLayer>
         </div>
       )}
     </div>

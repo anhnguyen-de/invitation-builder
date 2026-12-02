@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { AlertTriangle, Maximize2, Minimize2, Scissors } from 'lucide-react';
-import type { ExportScale, InvitationState } from '../../types/invitation';
+import { AlertTriangle, Maximize2, Minimize2, Move, Scissors } from 'lucide-react';
+import type {
+  BlockOffset,
+  ExportScale,
+  InvitationState,
+  MovableBlockKey,
+} from '../../types/invitation';
 import {
   InvitationArtwork,
   getArtworkDimensions,
@@ -11,6 +16,7 @@ interface PreviewStageProps {
   exportScale: ExportScale;
   scheduleOverflow: boolean;
   onScheduleOverflowChange: (isOverflowing: boolean) => void;
+  onChangeBlockOffset: (key: MovableBlockKey, offset: BlockOffset) => void;
 }
 
 export function PreviewStage({
@@ -18,6 +24,7 @@ export function PreviewStage({
   exportScale,
   scheduleOverflow,
   onScheduleOverflowChange,
+  onChangeBlockOffset,
 }: PreviewStageProps) {
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const [scale, setScale] = useState(1);
@@ -151,13 +158,18 @@ export function PreviewStage({
               state={state}
               mode="preview"
               renderTarget="full"
+              previewScale={scale}
               onScheduleOverflowChange={onScheduleOverflowChange}
+              onChangeBlockOffset={onChangeBlockOffset}
             />
           </div>
         </div>
 
-        <p className="mt-4 text-center text-[11px] text-stone-500">
-          Các khung nét đứt chỉ hiển thị gợi ý khi xem trước và sẽ tự động ẩn hoàn toàn trong ảnh PNG xuất ra.
+        <p className="mt-4 inline-flex items-center gap-1.5 text-center text-[11px] text-stone-500">
+          <Move className="h-3 w-3 shrink-0" />
+          <span>
+            Kéo thả trực tiếp từng dòng chữ hoặc logo trên thiệp để chỉnh vị trí theo ảnh nền (nhấp đúp vào dòng để đặt lại).
+          </span>
         </p>
       </div>
     </div>

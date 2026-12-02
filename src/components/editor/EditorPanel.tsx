@@ -8,9 +8,15 @@ import {
   CheckCircle2,
   Loader2,
   ArrowUpDown,
+  AlignLeft,
+  AlignCenter,
+  AlignRight,
+  Move,
+  RotateCcw,
 } from 'lucide-react';
 import type {
   CardFormat,
+  ContentAlign,
   ExportScale,
   FieldColors,
   FieldFonts,
@@ -61,6 +67,7 @@ interface EditorPanelProps {
     key: K,
     value: number | null,
   ) => void;
+  onResetPositions: () => void;
   scheduleOverflow: boolean;
   exportScale: ExportScale;
   onChangeExportScale: (scale: ExportScale) => void;
@@ -77,6 +84,7 @@ export function EditorPanel({
   onChangeFont,
   onChangeColor,
   onChangeFontSize,
+  onResetPositions,
   scheduleOverflow,
   exportScale,
   onChangeExportScale,
@@ -280,37 +288,145 @@ export function EditorPanel({
           </span>
         </div>
 
-        {/* Swappable Header Order Control */}
-        <div className="rounded-xl border border-stone-200 bg-white p-2.5 space-y-2">
-          <div className="flex items-center gap-1.5 text-xs font-medium text-stone-700">
-            <ArrowUpDown className="h-3.5 w-3.5 text-stone-500" />
-            <span>Thứ tự phần đầu thiệp (2 dòng tên &amp; Logo)</span>
+        {/* Swappable Header Order & Background Positioning Controls */}
+        <div className="rounded-xl border border-stone-200 bg-white p-3 space-y-3">
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-1.5 text-xs font-medium text-stone-700">
+              <ArrowUpDown className="h-3.5 w-3.5 text-stone-500" />
+              <span>Thứ tự phần đầu thiệp (2 dòng tên &amp; Logo)</span>
+            </div>
+            <div className="grid grid-cols-2 gap-1.5 rounded-lg bg-stone-100 p-1">
+              <button
+                type="button"
+                onClick={() => handleHeaderOrderChange('text-first')}
+                aria-pressed={state.headerOrder === 'text-first'}
+                className={`rounded-md px-2.5 py-1.5 text-xs font-medium transition cursor-pointer ${
+                  state.headerOrder === 'text-first'
+                    ? 'bg-stone-900 text-white shadow-xs'
+                    : 'text-stone-600 hover:text-stone-900'
+                }`}
+              >
+                Chữ trên — Logo dưới
+              </button>
+              <button
+                type="button"
+                onClick={() => handleHeaderOrderChange('logo-first')}
+                aria-pressed={state.headerOrder === 'logo-first'}
+                className={`rounded-md px-2.5 py-1.5 text-xs font-medium transition cursor-pointer ${
+                  state.headerOrder === 'logo-first'
+                    ? 'bg-stone-900 text-white shadow-xs'
+                    : 'text-stone-600 hover:text-stone-900'
+                }`}
+              >
+                Logo trên — Chữ dưới
+              </button>
+            </div>
           </div>
-          <div className="grid grid-cols-2 gap-1.5 rounded-lg bg-stone-100 p-1">
-            <button
-              type="button"
-              onClick={() => handleHeaderOrderChange('text-first')}
-              aria-pressed={state.headerOrder === 'text-first'}
-              className={`rounded-md px-2.5 py-1.5 text-xs font-medium transition cursor-pointer ${
-                state.headerOrder === 'text-first'
-                  ? 'bg-stone-900 text-white shadow-xs'
-                  : 'text-stone-600 hover:text-stone-900'
-              }`}
-            >
-              Chữ trên — Logo dưới
-            </button>
-            <button
-              type="button"
-              onClick={() => handleHeaderOrderChange('logo-first')}
-              aria-pressed={state.headerOrder === 'logo-first'}
-              className={`rounded-md px-2.5 py-1.5 text-xs font-medium transition cursor-pointer ${
-                state.headerOrder === 'logo-first'
-                  ? 'bg-stone-900 text-white shadow-xs'
-                  : 'text-stone-600 hover:text-stone-900'
-              }`}
-            >
-              Logo trên — Chữ dưới
-            </button>
+
+          <div className="border-t border-stone-100 pt-2.5 space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 text-xs font-medium text-stone-700">
+                <Move className="h-3.5 w-3.5 text-stone-500" />
+                <span>Căn chỉnh vị trí theo ảnh nền</span>
+              </div>
+              <button
+                type="button"
+                onClick={onResetPositions}
+                className="inline-flex items-center gap-1 rounded border border-stone-200 bg-stone-50 px-2 py-0.5 text-[11px] font-medium text-stone-600 transition hover:bg-stone-100 hover:text-stone-900 cursor-pointer"
+              >
+                <RotateCcw className="h-3 w-3" />
+                Đặt lại vị trí
+              </button>
+            </div>
+
+            {/* Alignment: Left / Center / Right */}
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] text-stone-500">Căn lề nội dung</span>
+              <div className="inline-flex rounded-md border border-stone-200 bg-stone-100 p-0.5">
+                {(
+                  [
+                    { value: 'left', label: 'Trái', Icon: AlignLeft },
+                    { value: 'center', label: 'Giữa', Icon: AlignCenter },
+                    { value: 'right', label: 'Phải', Icon: AlignRight },
+                  ] as const
+                ).map(({ value, label, Icon }) => (
+                  <button
+                    key={value}
+                    type="button"
+                    onClick={() =>
+                      onChangeState({ contentAlign: value as ContentAlign })
+                    }
+                    className={`inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] font-medium transition cursor-pointer ${
+                      state.contentAlign === value
+                        ? 'bg-stone-900 text-white'
+                        : 'text-stone-600 hover:text-stone-900'
+                    }`}
+                  >
+                    <Icon className="h-3 w-3" />
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Whole-panel vertical & horizontal shift */}
+            <div className="grid grid-cols-2 gap-2.5">
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[11px] text-stone-500">
+                  <label htmlFor="content-offset-y">Dịch lên / xuống</label>
+                  <span className="font-medium text-stone-700 tabular-nums">
+                    {state.contentOffset.y}px
+                  </span>
+                </div>
+                <input
+                  id="content-offset-y"
+                  type="range"
+                  min={-180}
+                  max={180}
+                  step={2}
+                  value={state.contentOffset.y}
+                  onChange={(e) =>
+                    onChangeState({
+                      contentOffset: {
+                        ...state.contentOffset,
+                        y: Number(e.target.value),
+                      },
+                    })
+                  }
+                  className="h-1.5 w-full accent-stone-900 cursor-pointer"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[11px] text-stone-500">
+                  <label htmlFor="content-offset-x">Dịch trái / phải</label>
+                  <span className="font-medium text-stone-700 tabular-nums">
+                    {state.contentOffset.x}px
+                  </span>
+                </div>
+                <input
+                  id="content-offset-x"
+                  type="range"
+                  min={-140}
+                  max={140}
+                  step={2}
+                  value={state.contentOffset.x}
+                  onChange={(e) =>
+                    onChangeState({
+                      contentOffset: {
+                        ...state.contentOffset,
+                        x: Number(e.target.value),
+                      },
+                    })
+                  }
+                  className="h-1.5 w-full accent-stone-900 cursor-pointer"
+                />
+              </div>
+            </div>
+
+            <p className="text-[11px] text-stone-500">
+              Bạn cũng có thể <strong>kéo thả trực tiếp</strong> từng dòng chữ hoặc logo ngay trên khung xem trước bên cạnh.
+            </p>
           </div>
         </div>
 

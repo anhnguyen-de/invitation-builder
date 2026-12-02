@@ -19,7 +19,27 @@ export type TextTheme = 'dark' | 'light';
 
 export type HeaderOrder = 'text-first' | 'logo-first';
 
+export type ContentAlign = 'left' | 'center' | 'right';
+
 export type ExportScale = 2 | 3;
+
+export interface BlockOffset {
+  x: number;
+  y: number;
+}
+
+export type MovableBlockKey =
+  | 'ministryName'
+  | 'companyName'
+  | 'companyLogo'
+  | 'invitationLine'
+  | 'attendeeName'
+  | 'programTitle'
+  | 'dateTime'
+  | 'venue'
+  | 'schedulePanel';
+
+export type BlockOffsets = Record<MovableBlockKey, BlockOffset>;
 
 export interface UploadedImage {
   dataUrl: string;
@@ -133,6 +153,11 @@ export interface InvitationState {
   colors: FieldColors;
   fontSizes: FieldFontSizes;
 
+  // Free positioning & alignment to fit any background artwork
+  contentAlign: ContentAlign;
+  contentOffset: BlockOffset;
+  offsets: BlockOffsets;
+
   // Visibility toggles
   visibility: VisibilityState;
 }
@@ -192,6 +217,18 @@ export const DEFAULT_FIELD_FONT_SIZES: FieldFontSizes = {
   scheduleBody: null,
 };
 
+export const DEFAULT_BLOCK_OFFSETS: BlockOffsets = {
+  ministryName: { x: 0, y: 0 },
+  companyName: { x: 0, y: 0 },
+  companyLogo: { x: 0, y: 0 },
+  invitationLine: { x: 0, y: 0 },
+  attendeeName: { x: 0, y: 0 },
+  programTitle: { x: 0, y: 0 },
+  dateTime: { x: 0, y: 0 },
+  venue: { x: 0, y: 0 },
+  schedulePanel: { x: 0, y: 0 },
+};
+
 export const DEFAULT_LOGO_HEIGHT = 76;
 
 export const INITIAL_INVITATION_STATE: InvitationState = {
@@ -218,6 +255,19 @@ export const INITIAL_INVITATION_STATE: InvitationState = {
   fonts: { ...DEFAULT_FIELD_FONTS },
   colors: { ...DEFAULT_FIELD_COLORS },
   fontSizes: { ...DEFAULT_FIELD_FONT_SIZES },
+  contentAlign: 'center',
+  contentOffset: { x: 0, y: 0 },
+  offsets: {
+    ministryName: { x: 0, y: 0 },
+    companyName: { x: 0, y: 0 },
+    companyLogo: { x: 0, y: 0 },
+    invitationLine: { x: 0, y: 0 },
+    attendeeName: { x: 0, y: 0 },
+    programTitle: { x: 0, y: 0 },
+    dateTime: { x: 0, y: 0 },
+    venue: { x: 0, y: 0 },
+    schedulePanel: { x: 0, y: 0 },
+  },
   visibility: {
     ministryName: true,
     companyName: true,
