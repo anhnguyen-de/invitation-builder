@@ -60,9 +60,10 @@ export function InvitationInfoPanel({
       />
 
       {/* Content layer strictly in exact required order 1 -> 8 */}
-      <div className="relative z-10 flex h-full w-full flex-col items-center justify-between px-11 py-12 text-center">
+      <div className="relative z-10 flex h-full w-full flex-col items-center justify-center gap-6 px-11 py-12 text-center">
         {/* Top group: 1. Company name, 2. Company logo */}
-        <div className="flex w-full flex-col items-center gap-3.5">
+        {(state.visibility.companyName || state.visibility.companyLogo) && (
+          <div className="flex w-full flex-col items-center gap-3">
           {/* 1. Company Name */}
           {state.visibility.companyName &&
             (companyName ? (
@@ -113,10 +114,11 @@ export function InvitationInfoPanel({
                 </div>
               )
             ))}
-        </div>
+          </div>
+        )}
 
         {/* Center focal group: 3. Fixed line, 4. Attendee name, 5. Program title */}
-        <div className="flex w-full flex-col items-center gap-4 my-auto py-4">
+        <div className="flex w-full flex-col items-center gap-3.5">
           {/* 3. Fixed Invitation Line */}
           {state.visibility.invitationLine && (
             <p
@@ -215,7 +217,8 @@ export function InvitationInfoPanel({
         </div>
 
         {/* Bottom logistics group: 6. Date & Time, 7. Venue Name, 8. Venue Address */}
-        <div className="flex w-full max-w-[460px] flex-col items-center gap-3">
+        {(state.visibility.dateTime || state.visibility.venue) && (
+          <div className="flex w-full max-w-[460px] flex-col items-center gap-3">
           {/* 6. Event Date and Time */}
           {state.visibility.dateTime &&
             (formattedDateTime ? (
@@ -286,7 +289,8 @@ export function InvitationInfoPanel({
                 </div>
               )
             ))}
-        </div>
+          </div>
+        )}
       </div>
     </div>
   );
