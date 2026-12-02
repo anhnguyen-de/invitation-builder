@@ -1,9 +1,15 @@
-import type { BackgroundPosition, BackgroundSettings, TextTheme } from '../../types/invitation';
+import type {
+  BackgroundPosition,
+  BackgroundSettings,
+  TextTheme,
+} from '../../types/invitation';
 
 interface PanelBackgroundLayerProps {
   settings: BackgroundSettings;
   textTheme: TextTheme;
   overlayOpacity: number;
+  /** Used when exporting a single half of a shared double-panel spread */
+  spreadHalf?: 'left' | 'right';
 }
 
 const OBJECT_POSITION_CLASS: Record<BackgroundPosition, string> = {
@@ -18,9 +24,11 @@ export function PanelBackgroundLayer({
   settings,
   textTheme,
   overlayOpacity,
+  spreadHalf,
 }: PanelBackgroundLayerProps) {
   const fitClass = settings.fit === 'contain' ? 'object-contain' : 'object-cover';
   const posClass = OBJECT_POSITION_CLASS[settings.position];
+  const imgOpacity = settings.opacity ?? 1;
 
   return (
     <div
@@ -30,13 +38,30 @@ export function PanelBackgroundLayer({
         backgroundColor: '#faf9f6',
       }}
     >
-      {settings.image && (
-        <img
-          src={settings.image.dataUrl}
-          alt=""
-          className={`h-full w-full ${fitClass} ${posClass}`}
-        />
-      )}
+      {settings.image &&
+        (spreadHalf ? (
+          <div
+            className="absolute top-0 bottom-0"
+            style={{
+              width: '200%',
+              left: spreadHalf === 'right' ? '-100%' : '0',
+            }}
+          >
+            <img
+              src={settings.image.dataUrl}
+              alt=""
+              style={{ opacity: imgOpacity }}
+              className={`h-full w-full ${fitClass} ${posClass}`}
+            />
+          </div>
+        ) : (
+          <img
+            src={settings.image.dataUrl}
+            alt=""
+            style={{ opacity: imgOpacity }}
+            className={`h-full w-full ${fitClass} ${posClass}`}
+          />
+        ))}
 
       {overlayOpacity > 0 && (
         <div

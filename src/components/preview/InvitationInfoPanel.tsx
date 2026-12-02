@@ -24,7 +24,8 @@ import { DraggableLayer } from './DraggableLayer';
 
 interface InvitationInfoPanelProps {
   state: InvitationState;
-  background: BackgroundSettings;
+  background: BackgroundSettings | null;
+  spreadHalf?: 'left' | 'right';
   mode: 'preview' | 'export';
   previewScale?: number;
   onChangeBlockOffset?: (key: MovableBlockKey, offset: BlockOffset) => void;
@@ -33,6 +34,7 @@ interface InvitationInfoPanelProps {
 export function InvitationInfoPanel({
   state,
   background,
+  spreadHalf,
   mode,
   previewScale = 1,
   onChangeBlockOffset,
@@ -227,11 +229,14 @@ export function InvitationInfoPanel({
       className="relative shrink-0 overflow-hidden invitation-font-sans"
       style={{ width: PANEL_WIDTH, height: PANEL_HEIGHT }}
     >
-      <PanelBackgroundLayer
-        settings={background}
-        textTheme={state.textTheme}
-        overlayOpacity={state.overlayOpacity}
-      />
+      {background && (
+        <PanelBackgroundLayer
+          settings={background}
+          textTheme={state.textTheme}
+          overlayOpacity={state.overlayOpacity}
+          spreadHalf={spreadHalf}
+        />
+      )}
 
       {/* Content layer strictly in exact required order */}
       <div

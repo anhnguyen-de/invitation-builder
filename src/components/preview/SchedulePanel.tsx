@@ -16,7 +16,8 @@ import { DraggableLayer } from './DraggableLayer';
 
 interface SchedulePanelProps {
   state: InvitationState;
-  background: BackgroundSettings;
+  background: BackgroundSettings | null;
+  spreadHalf?: 'left' | 'right';
   mode: 'preview' | 'export';
   previewScale?: number;
   onOverflowChange?: (isOverflowing: boolean) => void;
@@ -26,6 +27,7 @@ interface SchedulePanelProps {
 export function SchedulePanel({
   state,
   background,
+  spreadHalf,
   mode,
   previewScale = 1,
   onOverflowChange,
@@ -88,11 +90,14 @@ export function SchedulePanel({
       className="relative shrink-0 overflow-hidden invitation-font-sans"
       style={{ width: PANEL_WIDTH, height: PANEL_HEIGHT }}
     >
-      <PanelBackgroundLayer
-        settings={background}
-        textTheme={state.textTheme}
-        overlayOpacity={state.overlayOpacity}
-      />
+      {background && (
+        <PanelBackgroundLayer
+          settings={background}
+          textTheme={state.textTheme}
+          overlayOpacity={state.overlayOpacity}
+          spreadHalf={spreadHalf}
+        />
+      )}
 
       {state.visibility.schedulePanel && (
         <div

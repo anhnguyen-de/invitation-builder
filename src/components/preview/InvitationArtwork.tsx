@@ -5,6 +5,7 @@ import type {
 } from '../../types/invitation';
 import { PANEL_HEIGHT, PANEL_WIDTH } from '../../types/invitation';
 import { InvitationInfoPanel } from './InvitationInfoPanel';
+import { PanelBackgroundLayer } from './PanelBackgroundLayer';
 import { SchedulePanel } from './SchedulePanel';
 
 export type ArtworkRenderTarget = 'full' | 'panelA' | 'panelB';
@@ -36,13 +37,20 @@ export function InvitationArtwork({
   onScheduleOverflowChange,
   onChangeBlockOffset,
 }: InvitationArtworkProps) {
-  const panelABackground =
-    state.format === 'double' && state.backgroundMode === 'separate'
+  const isDoubleShared =
+    state.format === 'double' && state.backgroundMode === 'shared';
+
+  const isFullSharedSpread = isDoubleShared && renderTarget === 'full';
+
+  const panelABackground = isFullSharedSpread
+    ? null
+    : state.format === 'double' && state.backgroundMode === 'separate'
       ? state.panelABackground
       : state.sharedBackground;
 
-  const panelBBackground =
-    state.format === 'double' && state.backgroundMode === 'separate'
+  const panelBBackground = isFullSharedSpread
+    ? null
+    : state.format === 'double' && state.backgroundMode === 'separate'
       ? state.panelBBackground
       : state.sharedBackground;
 
@@ -62,10 +70,22 @@ export function InvitationArtwork({
       className="relative flex overflow-hidden bg-[#faf9f6]"
       style={{ width, height }}
     >
+      {/* Seamless full-spread background across both panels in double-panel shared mode */}
+      {isFullSharedSpread && (
+        <PanelBackgroundLayer
+          settings={state.sharedBackground}
+          textTheme={state.textTheme}
+          overlayOpacity={state.overlayOpacity}
+        />
+      )}
+
       {showPanelA && (
         <InvitationInfoPanel
           state={state}
           background={panelABackground}
+          spreadHalf={
+            isDoubleShared && renderTarget === 'panelA' ? 'left' : undefined
+          }
           mode={mode}
           previewScale={previewScale}
           onChangeBlockOffset={onChangeBlockOffset}
@@ -76,6 +96,9 @@ export function InvitationArtwork({
         <SchedulePanel
           state={state}
           background={panelBBackground}
+          spreadHalf={
+            isDoubleShared && renderTarget === 'panelB' ? 'right' : undefined
+          }
           mode={mode}
           previewScale={previewScale}
           onOverflowChange={onScheduleOverflowChange}

@@ -54,6 +54,7 @@ export interface BackgroundSettings {
   image: UploadedImage | null;
   fit: BackgroundFit;
   position: BackgroundPosition;
+  opacity: number; // 0.1 to 1
 }
 
 export interface ScheduleItem {
@@ -182,6 +183,7 @@ export const INITIAL_BACKGROUND: BackgroundSettings = {
   image: null,
   fit: 'cover',
   position: 'center',
+  opacity: 1,
 };
 
 export const DEFAULT_FIELD_FONTS: FieldFonts = {
