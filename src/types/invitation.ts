@@ -59,6 +59,12 @@ export interface UploadedImage {
 
 export type StrokeType = 'none' | 'solid' | 'gradient';
 
+export interface TextStrokeSettings {
+  enabled: boolean;
+  color: string;
+  width: number; // 0.5 to 3 px
+}
+
 export interface StrokeSettings {
   type: StrokeType;
   color: string; // hex or linear-gradient(...)
@@ -121,6 +127,7 @@ export interface FieldFonts {
   attendLine: FontOptionId;
   programTitle: FontOptionId;
   dateTime: FontOptionId;
+  eventTime: FontOptionId;
   venueName: FontOptionId;
   venueAddress: FontOptionId;
   scheduleHeading: FontOptionId;
@@ -137,6 +144,7 @@ export interface FieldColors {
   attendLine: string;
   programTitle: string;
   dateTime: string;
+  eventTime: string;
   venueName: string;
   venueAddress: string;
   scheduleHeading: string;
@@ -153,6 +161,7 @@ export interface FieldFontSizes {
   attendLine: number | null;
   programTitle: number | null;
   dateTime: number | null;
+  eventTime: number | null;
   venueName: number | null;
   venueAddress: number | null;
   scheduleHeading: number | null;
@@ -221,6 +230,10 @@ export interface InvitationState {
   colors: FieldColors;
   fontSizes: FieldFontSizes;
 
+  // Optional text strokes for Date (Weekday + Date) and Time (HH:mm)
+  dateTimeStroke: TextStrokeSettings;
+  eventTimeStroke: TextStrokeSettings;
+
   // Free positioning & alignment to fit any background artwork
   contentAlign: ContentAlign;
   contentOffset: BlockOffset;
@@ -248,6 +261,12 @@ export const FIXED_SCHEDULE_HEADING = 'Nội dung chương trình';
 // Base logical dimensions for a single panel (A5-like portrait proportion)
 export const PANEL_WIDTH = 560;
 export const PANEL_HEIGHT = 792;
+
+export const INITIAL_TEXT_STROKE: TextStrokeSettings = {
+  enabled: false,
+  color: '#000000',
+  width: 1,
+};
 
 export const INITIAL_CARD_STROKE: StrokeSettings = {
   type: 'none',
@@ -296,6 +315,7 @@ export const DEFAULT_FIELD_FONTS: FieldFonts = {
   attendLine: 'be-vietnam-pro',
   programTitle: 'source-serif-4',
   dateTime: 'be-vietnam-pro',
+  eventTime: 'be-vietnam-pro',
   venueName: 'be-vietnam-pro',
   venueAddress: 'be-vietnam-pro',
   scheduleHeading: 'source-serif-4',
@@ -311,6 +331,7 @@ export const DEFAULT_FIELD_COLORS: FieldColors = {
   attendLine: '',
   programTitle: '',
   dateTime: '',
+  eventTime: '',
   venueName: '',
   venueAddress: '',
   scheduleHeading: '',
@@ -326,6 +347,7 @@ export const DEFAULT_FIELD_FONT_SIZES: FieldFontSizes = {
   attendLine: null,
   programTitle: null,
   dateTime: null,
+  eventTime: null,
   venueName: null,
   venueAddress: null,
   scheduleHeading: null,
@@ -387,6 +409,8 @@ export const INITIAL_INVITATION_STATE: InvitationState = {
   fonts: { ...DEFAULT_FIELD_FONTS },
   colors: { ...DEFAULT_FIELD_COLORS },
   fontSizes: { ...DEFAULT_FIELD_FONT_SIZES },
+  dateTimeStroke: { ...INITIAL_TEXT_STROKE },
+  eventTimeStroke: { ...INITIAL_TEXT_STROKE },
   contentAlign: 'center',
   contentOffset: { x: 0, y: 0 },
   offsets: {
@@ -438,6 +462,8 @@ export const INITIAL_BIRTHDAY_STATE: InvitationState = {
   fonts: { ...DEFAULT_FIELD_FONTS },
   colors: { ...DEFAULT_FIELD_COLORS },
   fontSizes: { ...DEFAULT_FIELD_FONT_SIZES },
+  dateTimeStroke: { ...INITIAL_TEXT_STROKE },
+  eventTimeStroke: { ...INITIAL_TEXT_STROKE },
   contentOffset: { x: 0, y: 0 },
   offsets: {
     ministryName: { x: 0, y: 0 },

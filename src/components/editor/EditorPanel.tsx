@@ -916,16 +916,40 @@ export function EditorPanel({
 
               <FontAndColorControl
                 id="date-time"
+                label="Thứ & Ngày/Tháng/Năm"
                 font={state.fonts.dateTime}
                 color={state.colors.dateTime}
                 fontSize={state.fontSizes.dateTime}
                 defaultFontSize={15}
                 minFontSize={11}
-                maxFontSize={28}
+                maxFontSize={32}
                 textTheme={state.textTheme}
+                textStroke={state.dateTimeStroke}
                 onChangeFont={(font) => onChangeFont('dateTime', font)}
                 onChangeColor={(color) => onChangeColor('dateTime', color)}
                 onChangeFontSize={(size) => onChangeFontSize('dateTime', size)}
+                onChangeTextStroke={(dateTimeStroke) =>
+                  onChangeState({ dateTimeStroke })
+                }
+              />
+
+              <FontAndColorControl
+                id="event-time"
+                label="Giờ:phút (riêng)"
+                font={state.fonts.eventTime}
+                color={state.colors.eventTime}
+                fontSize={state.fontSizes.eventTime}
+                defaultFontSize={18}
+                minFontSize={11}
+                maxFontSize={40}
+                textTheme={state.textTheme}
+                textStroke={state.eventTimeStroke}
+                onChangeFont={(font) => onChangeFont('eventTime', font)}
+                onChangeColor={(color) => onChangeColor('eventTime', color)}
+                onChangeFontSize={(size) => onChangeFontSize('eventTime', size)}
+                onChangeTextStroke={(eventTimeStroke) =>
+                  onChangeState({ eventTimeStroke })
+                }
               />
             </div>
           </VisibilityFieldCard>

@@ -67,6 +67,33 @@ export function getVietnameseWeekday(dateStr: string): string | null {
   return VIETNAMESE_WEEKDAYS[parsed.date.getDay()];
 }
 
+export interface EventDateTimeParts {
+  weekday: string | null;
+  time: string | null;
+  dateFormatted: string | null;
+}
+
+/**
+ * Splits validated event date and time into separate parts so
+ * Weekday & Date can share one typography style while Time (HH:mm)
+ * can use its own independent font, size, color, and stroke.
+ */
+export function getEventDateTimeParts(
+  dateStr: string,
+  timeStr: string,
+): EventDateTimeParts {
+  const parsedDate = parseIsoDate(dateStr);
+  const parsedTime = parseTime24(timeStr);
+
+  return {
+    weekday: parsedDate ? VIETNAMESE_WEEKDAYS[parsedDate.date.getDay()] : null,
+    time: parsedTime ? `${parsedTime.hours}:${parsedTime.minutes}` : null,
+    dateFormatted: parsedDate
+      ? `${String(parsedDate.day).padStart(2, '0')}/${String(parsedDate.month).padStart(2, '0')}/${parsedDate.year}`
+      : null,
+  };
+}
+
 /**
  * Formats date and time in the exact required structure:
  *   Thứ | Giờ:phút | Ngày/Tháng/Năm

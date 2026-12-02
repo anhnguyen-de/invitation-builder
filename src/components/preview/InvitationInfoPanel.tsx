@@ -1,8 +1,10 @@
+import type { CSSProperties } from 'react';
 import type {
   BackgroundSettings,
   BlockOffset,
   InvitationState,
   MovableBlockKey,
+  TextStrokeSettings,
 } from '../../types/invitation';
 import {
   FIXED_ATTEND_LINE,
@@ -15,7 +17,7 @@ import {
 } from '../../types/invitation';
 import { getFontStack } from '../../config/fonts';
 import { getTextColorStyle } from '../../utils/colorFill';
-import { formatEventDateTime } from '../../utils/dateTime';
+import { getEventDateTimeParts } from '../../utils/dateTime';
 import {
   getAttendeeNameTypography,
   getCompanyNameTypography,
@@ -95,7 +97,10 @@ export function InvitationInfoPanel({
 
   const attendeeName = state.attendeeName.trim();
   const programTitleText = state.programTitleText.trim();
-  const formattedDateTime = formatEventDateTime(state.eventDate, state.eventTime);
+  const dateTimeParts = getEventDateTimeParts(state.eventDate, state.eventTime);
+  const hasDateTimeContent = Boolean(
+    dateTimeParts.weekday || dateTimeParts.time || dateTimeParts.dateFormatted,
+  );
   const venueName = state.venueName.trim();
   const venueAddress = state.venueAddress.trim();
 
@@ -115,8 +120,33 @@ export function InvitationInfoPanel({
     (state.fonts.attendLine === 'svn-ameyallinda' ? 24 : 15);
   const programTitleSize = state.fontSizes.programTitle ?? titleTypo.fontSizePx;
   const dateTimeSize = state.fontSizes.dateTime ?? 15;
+  const eventTimeSize = state.fontSizes.eventTime ?? 18;
   const venueNameSize = state.fontSizes.venueName ?? 15;
   const venueAddressSize = state.fontSizes.venueAddress ?? 13;
+
+  const getTextStrokeStyle = (stroke?: TextStrokeSettings): CSSProperties => {
+    if (!stroke?.enabled || stroke.width <= 0) return {};
+    return {
+      WebkitTextStroke: `${stroke.width}px ${stroke.color}`,
+      paintOrder: 'stroke fill',
+    };
+  };
+
+  const datePartStyle: CSSProperties = {
+    fontFamily: getFontStack(state.fonts.dateTime),
+    fontSize: `${dateTimeSize}px`,
+    lineHeight: 1.35,
+    ...getTextColorStyle(state.colors.dateTime),
+    ...getTextStrokeStyle(state.dateTimeStroke),
+  };
+
+  const timePartStyle: CSSProperties = {
+    fontFamily: getFontStack(state.fonts.eventTime),
+    fontSize: `${eventTimeSize}px`,
+    lineHeight: 1.25,
+    ...getTextColorStyle(state.colors.eventTime),
+    ...getTextStrokeStyle(state.eventTimeStroke),
+  };
 
   const hasVenueContent = venueName.length > 0 || venueAddress.length > 0;
   const hasHeaderTexts =
@@ -506,9 +536,9 @@ export function InvitationInfoPanel({
         {/* Bottom logistics group: Date & Time, Venue Name, Venue Address */}
         {(state.visibility.dateTime || state.visibility.venue) && (
           <div className={`relative z-10 flex w-full max-w-[460px] flex-col gap-3 ${alignItemsClass}`}>
-            {/* Event Date and Time */}
+            {/* Event Date and Time: Thứ (date style) | Giờ:phút (time style) | Ngày/Tháng/Năm (date style) */}
             {state.visibility.dateTime &&
-              (formattedDateTime ? (
+              (hasDateTimeContent ? (
                 <DraggableLayer
                   offset={state.offsets.dateTime}
                   mode={mode}
@@ -518,15 +548,30 @@ export function InvitationInfoPanel({
                   className="w-full"
                 >
                   <div
-                    className={`w-full border-y py-2.5 font-semibold tracking-[0.04em] tabular-nums ${dividerColor} ${primaryText}`}
-                    style={{
-                      fontFamily: getFontStack(state.fonts.dateTime),
-                      fontSize: `${dateTimeSize}px`,
-                      lineHeight: 1.4,
-                      ...getTextColorStyle(state.colors.dateTime),
-                    }}
+                    className={`flex w-full flex-wrap items-center ${justifyLogoClass} gap-x-2.5 gap-y-1 border-y py-2.5 font-semibold tracking-[0.04em] tabular-nums ${dividerColor} ${primaryText}`}
                   >
-                    {formattedDateTime}
+                    {dateTimeParts.weekday && (
+                      <span style={datePartStyle}>{dateTimeParts.weekday}</span>
+                    )}
+                    {dateTimeParts.weekday &&
+                      (dateTimeParts.time || dateTimeParts.dateFormatted) && (
+                        <span className="opacity-50" style={datePartStyle}>
+                          |
+                        </span>
+                      )}
+                    {dateTimeParts.time && (
+                      <span style={timePartStyle}>{dateTimeParts.time}</span>
+                    )}
+                    {dateTimeParts.time && dateTimeParts.dateFormatted && (
+                      <span className="opacity-50" style={datePartStyle}>
+                        |
+                      </span>
+                    )}
+                    {dateTimeParts.dateFormatted && (
+                      <span style={datePartStyle}>
+                        {dateTimeParts.dateFormatted}
+                      </span>
+                    )}
                   </div>
                 </DraggableLayer>
               ) : (

@@ -76,7 +76,9 @@ describe('InvitationArtwork rendering and export parity', () => {
       textFirstHtml.indexOf('Ông Nguyễn Hoàng Anh Quân'),
       textFirstHtml.indexOf(FIXED_ATTEND_LINE),
       textFirstHtml.indexOf('Hội nghị Tri ân Khách hàng 2026'),
-      textFirstHtml.indexOf('Thứ Sáu | 18:30 | 25/12/2026'),
+      textFirstHtml.indexOf('Thứ Sáu'),
+      textFirstHtml.indexOf('18:30'),
+      textFirstHtml.indexOf('25/12/2026'),
       textFirstHtml.indexOf('Trung tâm Hội nghị Gem Center'),
       textFirstHtml.indexOf('Số 8 Nguyễn Bỉnh Khiêm, Quận 1, TP. Hồ Chí Minh'),
     ];

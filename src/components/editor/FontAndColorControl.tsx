@@ -4,7 +4,7 @@ import {
   getFontStack,
   type FontOptionId,
 } from '../../config/fonts';
-import type { TextTheme } from '../../types/invitation';
+import type { TextStrokeSettings, TextTheme } from '../../types/invitation';
 import { isGradientColor } from '../../utils/colorFill';
 import { ColorFillPicker } from './ColorFillPicker';
 
@@ -18,9 +18,11 @@ interface FontAndColorControlProps {
   minFontSize?: number;
   maxFontSize?: number;
   textTheme: TextTheme;
+  textStroke?: TextStrokeSettings;
   onChangeFont: (font: FontOptionId) => void;
   onChangeColor: (color: string) => void;
   onChangeFontSize: (size: number | null) => void;
+  onChangeTextStroke?: (stroke: TextStrokeSettings) => void;
 }
 
 const SERIF_FONTS = FONT_OPTIONS.filter((f) => f.category === 'serif');
@@ -37,9 +39,11 @@ export function FontAndColorControl({
   minFontSize = 10,
   maxFontSize = 48,
   textTheme,
+  textStroke,
   onChangeFont,
   onChangeColor,
   onChangeFontSize,
+  onChangeTextStroke,
 }: FontAndColorControlProps) {
   const fallbackSolid = textTheme === 'dark' ? '#1c1917' : '#ffffff';
   const effectiveSize = fontSize ?? defaultFontSize;
@@ -169,6 +173,81 @@ export function FontAndColorControl({
           onChange={onChangeColor}
         />
       </div>
+
+      {/* Optional Row 4: Text Stroke */}
+      {textStroke && onChangeTextStroke && (
+        <div className="border-t border-stone-200/60 pt-2 space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] text-stone-500">Viền chữ (Stroke)</span>
+            <div className="inline-flex rounded-md border border-stone-200 bg-white p-0.5">
+              <button
+                type="button"
+                onClick={() =>
+                  onChangeTextStroke({ ...textStroke, enabled: false })
+                }
+                className={`rounded px-2 py-0.5 text-[10px] font-medium transition cursor-pointer ${
+                  !textStroke.enabled
+                    ? 'bg-stone-900 text-white'
+                    : 'text-stone-600 hover:text-stone-900'
+                }`}
+              >
+                Tắt
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  onChangeTextStroke({ ...textStroke, enabled: true })
+                }
+                className={`rounded px-2 py-0.5 text-[10px] font-medium transition cursor-pointer ${
+                  textStroke.enabled
+                    ? 'bg-stone-900 text-white'
+                    : 'text-stone-600 hover:text-stone-900'
+                }`}
+              >
+                Bật
+              </button>
+            </div>
+          </div>
+
+          {textStroke.enabled && (
+            <div className="flex items-center gap-2.5">
+              <label className="inline-flex h-6 w-7 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded border border-stone-300 bg-white">
+                <input
+                  id={`${id}-text-stroke-color`}
+                  type="color"
+                  value={textStroke.color}
+                  onChange={(e) =>
+                    onChangeTextStroke({ ...textStroke, color: e.target.value })
+                  }
+                  aria-label={`Chọn màu viền chữ cho ${label}`}
+                  className="h-8 w-8 cursor-pointer border-0 bg-transparent p-0"
+                />
+              </label>
+
+              <input
+                id={`${id}-text-stroke-width`}
+                type="range"
+                min={0.5}
+                max={3}
+                step={0.5}
+                value={textStroke.width}
+                onChange={(e) =>
+                  onChangeTextStroke({
+                    ...textStroke,
+                    width: Number(e.target.value),
+                  })
+                }
+                aria-label={`Độ dày viền chữ cho ${label}`}
+                className="h-1.5 flex-1 accent-stone-900 cursor-pointer"
+              />
+
+              <span className="w-10 text-right text-[11px] font-semibold text-stone-700 tabular-nums">
+                {textStroke.width}px
+              </span>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }
