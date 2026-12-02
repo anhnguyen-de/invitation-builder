@@ -75,14 +75,14 @@ function BackgroundConfigCard({
       <div className="space-y-1.5">
         <div className="flex items-center justify-between gap-2">
           <span className="text-[11px] font-semibold uppercase tracking-wide text-stone-500">
-            Background mẫu ({presetFormat === 'double' ? 'Thiệp gấp đôi' : 'Thiệp đơn'})
+            Background mẫu ({presetFormat === 'double' ? `Thiệp gấp đôi · ${presets.length}` : `Thiệp đơn · ${presets.length}`})
           </span>
-          <span className="text-[10px] text-stone-400">Chọn nhanh</span>
+          <span className="text-[10px] text-stone-400">Cuộn để xem thêm</span>
         </div>
 
         <div
-          className={`grid gap-2 ${
-            presets.length === 2 ? 'grid-cols-2' : 'grid-cols-3'
+          className={`grid max-h-[260px] gap-2 overflow-y-auto pr-1 ${
+            presetFormat === 'double' ? 'grid-cols-2' : 'grid-cols-2 sm:grid-cols-3'
           }`}
         >
           {presets.map((preset) => {
