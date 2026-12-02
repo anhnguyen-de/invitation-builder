@@ -80,6 +80,7 @@ export async function exportElementToPng({
 export function buildExportFileName(
   suffix: 'thiep-don' | 'thiep-gap-doi' | 'mat-1-thong-tin' | 'mat-2-chuong-trinh',
   programTitle?: string,
+  defaultPrefix = 'thiep-moi',
 ): string {
   const slug = (programTitle || '')
     .trim()
@@ -91,5 +92,5 @@ export function buildExportFileName(
     .replace(/^-+|-+$/g, '')
     .slice(0, 40);
 
-  return slug ? `${slug}-${suffix}.png` : `thiep-moi-${suffix}.png`;
+  return slug ? `${slug}-${suffix}.png` : `${defaultPrefix}-${suffix}.png`;
 }

@@ -14,6 +14,7 @@ import type {
 import type { FontOptionId } from './config/fonts';
 import {
   DEFAULT_BLOCK_OFFSETS,
+  INITIAL_BIRTHDAY_STATE,
   INITIAL_INVITATION_STATE,
 } from './types/invitation';
 import { COMPANY_LOGO_PRESETS, loadPresetLogo } from './config/companyLogos';
@@ -29,7 +30,13 @@ import { buildExportFileName, exportElementToPng } from './utils/exportPng';
 
 export function App() {
   const [activeTab, setActiveTab] = useState<ActivePageTab>('invitation');
-  const [state, setState] = useState<InvitationState>(INITIAL_INVITATION_STATE);
+  const [invitationState, setInvitationState] = useState<InvitationState>(
+    INITIAL_INVITATION_STATE,
+  );
+  const [birthdayState, setBirthdayState] = useState<InvitationState>(
+    INITIAL_BIRTHDAY_STATE,
+  );
+
   const [scheduleOverflow, setScheduleOverflow] = useState(false);
   const [exportScale, setExportScale] = useState<ExportScale>(2);
   const [exportTarget, setExportTarget] = useState<ArtworkRenderTarget>('full');
@@ -39,14 +46,34 @@ export function App() {
 
   const exportContainerRef = useRef<HTMLDivElement | null>(null);
 
-  const loadDefaultPresetLogo = useCallback(async () => {
+  const state = activeTab === 'birthday' ? birthdayState : invitationState;
+
+  const updateActiveState = useCallback(
+    (updater: (prev: InvitationState) => InvitationState) => {
+      if (activeTab === 'birthday') {
+        setBirthdayState(updater);
+      } else {
+        setInvitationState(updater);
+      }
+    },
+    [activeTab],
+  );
+
+  const loadDefaultPresetLogo = useCallback(async (targetTab?: ActivePageTab) => {
     const defaultPreset = COMPANY_LOGO_PRESETS[0];
     if (!defaultPreset) return;
     try {
       const loaded = await loadPresetLogo(defaultPreset);
-      setState((prev) =>
-        prev.companyLogo ? prev : { ...prev, companyLogo: loaded },
-      );
+      if (!targetTab || targetTab === 'invitation') {
+        setInvitationState((prev) =>
+          prev.companyLogo ? prev : { ...prev, companyLogo: loaded },
+        );
+      }
+      if (!targetTab || targetTab === 'birthday') {
+        setBirthdayState((prev) =>
+          prev.companyLogo ? prev : { ...prev, companyLogo: loaded },
+        );
+      }
     } catch {
       // Non-fatal if logo cannot be preloaded
     }
@@ -57,15 +84,25 @@ export function App() {
     void loadDefaultPresetLogo();
   }, [loadDefaultPresetLogo]);
 
-  const handleChangeState = useCallback((patch: Partial<InvitationState>) => {
-    setState((prev) => ({ ...prev, ...patch }));
-    setExportSuccess(null);
+  const handleSwitchTab = useCallback((nextTab: ActivePageTab) => {
+    setActiveTab(nextTab);
+    setScheduleOverflow(false);
     setExportError(null);
+    setExportSuccess(null);
   }, []);
+
+  const handleChangeState = useCallback(
+    (patch: Partial<InvitationState>) => {
+      updateActiveState((prev) => ({ ...prev, ...patch }));
+      setExportSuccess(null);
+      setExportError(null);
+    },
+    [updateActiveState],
+  );
 
   const handleChangeVisibility = useCallback(
     <K extends keyof VisibilityState>(key: K, value: boolean) => {
-      setState((prev) => ({
+      updateActiveState((prev) => ({
         ...prev,
         visibility: {
           ...prev.visibility,
@@ -75,12 +112,12 @@ export function App() {
       setExportSuccess(null);
       setExportError(null);
     },
-    [],
+    [updateActiveState],
   );
 
   const handleChangeFont = useCallback(
     <K extends keyof FieldFonts>(key: K, value: FontOptionId) => {
-      setState((prev) => ({
+      updateActiveState((prev) => ({
         ...prev,
         fonts: {
           ...prev.fonts,
@@ -90,12 +127,12 @@ export function App() {
       setExportSuccess(null);
       setExportError(null);
     },
-    [],
+    [updateActiveState],
   );
 
   const handleChangeColor = useCallback(
     <K extends keyof FieldColors>(key: K, value: string) => {
-      setState((prev) => ({
+      updateActiveState((prev) => ({
         ...prev,
         colors: {
           ...prev.colors,
@@ -105,12 +142,12 @@ export function App() {
       setExportSuccess(null);
       setExportError(null);
     },
-    [],
+    [updateActiveState],
   );
 
   const handleChangeFontSize = useCallback(
     <K extends keyof FieldFontSizes>(key: K, value: number | null) => {
-      setState((prev) => ({
+      updateActiveState((prev) => ({
         ...prev,
         fontSizes: {
           ...prev.fontSizes,
@@ -120,12 +157,12 @@ export function App() {
       setExportSuccess(null);
       setExportError(null);
     },
-    [],
+    [updateActiveState],
   );
 
   const handleChangeBlockOffset = useCallback(
     (key: MovableBlockKey, offset: BlockOffset) => {
-      setState((prev) => ({
+      updateActiveState((prev) => ({
         ...prev,
         offsets: {
           ...prev.offsets,
@@ -135,11 +172,11 @@ export function App() {
       setExportSuccess(null);
       setExportError(null);
     },
-    [],
+    [updateActiveState],
   );
 
   const handleResetPositions = useCallback(() => {
-    setState((prev) => ({
+    updateActiveState((prev) => ({
       ...prev,
       contentAlign: 'center',
       contentOffset: { x: 0, y: 0 },
@@ -159,15 +196,19 @@ export function App() {
     }));
     setExportSuccess(null);
     setExportError(null);
-  }, []);
+  }, [updateActiveState]);
 
   const handleReset = useCallback(() => {
-    setState(INITIAL_INVITATION_STATE);
+    if (activeTab === 'birthday') {
+      setBirthdayState(INITIAL_BIRTHDAY_STATE);
+    } else {
+      setInvitationState(INITIAL_INVITATION_STATE);
+    }
     setScheduleOverflow(false);
     setExportError(null);
     setExportSuccess(null);
-    void loadDefaultPresetLogo();
-  }, [loadDefaultPresetLogo]);
+    void loadDefaultPresetLogo(activeTab);
+  }, [activeTab, loadDefaultPresetLogo]);
 
   const handleExport = useCallback(
     async (target: ExportTarget) => {
@@ -176,7 +217,6 @@ export function App() {
       setExportSuccess(null);
       setExportTarget(target);
 
-      // Wait two animation frames so offscreen export surface re-renders with target
       await new Promise<void>((resolve) =>
         requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
       );
@@ -197,7 +237,14 @@ export function App() {
                 ? 'thiep-gap-doi'
                 : 'thiep-don';
 
-        const fileName = buildExportFileName(suffix, state.programTitleText);
+        const defaultPrefix =
+          activeTab === 'birthday' ? 'thiep-sinh-nhat' : 'thiep-moi';
+
+        const fileName = buildExportFileName(
+          suffix,
+          state.programTitleText,
+          defaultPrefix,
+        );
 
         await exportElementToPng({
           element,
@@ -220,7 +267,7 @@ export function App() {
         setIsExporting(false);
       }
     },
-    [state, exportScale],
+    [state, exportScale, activeTab],
   );
 
   return (
@@ -244,7 +291,7 @@ export function App() {
             >
               <button
                 type="button"
-                onClick={() => setActiveTab('invitation')}
+                onClick={() => handleSwitchTab('invitation')}
                 aria-current={activeTab === 'invitation' ? 'page' : undefined}
                 className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
                   activeTab === 'invitation'
@@ -257,7 +304,7 @@ export function App() {
               </button>
               <button
                 type="button"
-                onClick={() => setActiveTab('birthday')}
+                onClick={() => handleSwitchTab('birthday')}
                 aria-current={activeTab === 'birthday' ? 'page' : undefined}
                 className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
                   activeTab === 'birthday'
@@ -271,63 +318,36 @@ export function App() {
             </nav>
           </div>
 
-          {activeTab === 'invitation' && (
-            <div className="flex shrink-0 items-center gap-2">
-              <button
-                type="button"
-                onClick={handleReset}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 bg-white px-3 py-2 text-xs font-medium text-stone-700 transition hover:bg-stone-100 cursor-pointer"
-                title="Đặt lại toàn bộ biểu mẫu"
-              >
-                <RotateCcw className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">Đặt lại</span>
-              </button>
+          <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={handleReset}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 bg-white px-3 py-2 text-xs font-medium text-stone-700 transition hover:bg-stone-100 cursor-pointer"
+              title="Đặt lại toàn bộ biểu mẫu"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Đặt lại</span>
+            </button>
 
-              <button
-                type="button"
-                disabled={isExporting}
-                onClick={() => handleExport('full')}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-stone-900 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-stone-800 disabled:opacity-60 cursor-pointer"
-              >
-                {isExporting ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                ) : (
-                  <Download className="h-3.5 w-3.5" />
-                )}
-                <span>Xuất thiệp</span>
-              </button>
-            </div>
-          )}
+            <button
+              type="button"
+              disabled={isExporting}
+              onClick={() => handleExport('full')}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-stone-900 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-stone-800 disabled:opacity-60 cursor-pointer"
+            >
+              {isExporting ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Download className="h-3.5 w-3.5" />
+              )}
+              <span>Xuất thiệp</span>
+            </button>
+          </div>
         </div>
       </header>
 
-      {activeTab === 'birthday' ? (
-        <main className="flex flex-1 items-center justify-center p-6">
-          <div className="w-full max-w-md rounded-2xl border border-stone-200 bg-white p-8 text-center shadow-xs space-y-4">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-stone-100 text-stone-700">
-              <Cake className="h-6 w-6" />
-            </div>
-            <div className="space-y-1.5">
-              <h2 className="text-lg font-bold text-stone-900">
-                Thiệp sinh nhật
-              </h2>
-              <p className="text-sm text-stone-500">
-                Khu vực thiết kế Thiệp sinh nhật đã sẵn sàng trên thanh điều hướng. Gửi yêu cầu bố cục &amp; nội dung mẫu để kích hoạt trình chỉnh sửa cho mục này.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => setActiveTab('invitation')}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-stone-900 px-4 py-2 text-xs font-semibold text-white transition hover:bg-stone-800 cursor-pointer"
-            >
-              <Mail className="h-3.5 w-3.5" />
-              Quay lại Thiệp mời
-            </button>
-          </div>
-        </main>
-      ) : (
-        /* Main Two-Area Workspace (Desktop: Editor left + Sticky Preview right; Mobile: Preview top + Editor below) */
-        <main className="flex flex-1 flex-col-reverse lg:flex-row">
+      {/* Main Two-Area Workspace for both Thiệp mời & Thiệp sinh nhật */}
+      <main className="flex flex-1 flex-col-reverse lg:flex-row">
         {/* Editor Area */}
         <aside className="w-full shrink-0 border-t border-stone-200 bg-[#f7f5f1] px-4 pt-5 lg:w-[440px] lg:border-t-0 lg:border-r lg:px-5 xl:w-[472px]">
           <EditorPanel
@@ -350,7 +370,11 @@ export function App() {
 
         {/* Live Preview Area (Sticky on both desktop and mobile so it always follows scroll) */}
         <section
-          aria-label="Xem trước thiệp mời"
+          aria-label={
+            activeTab === 'birthday'
+              ? 'Xem trước thiệp sinh nhật'
+              : 'Xem trước thiệp mời'
+          }
           className="sticky top-[57px] z-20 flex-1 min-w-0 border-b border-stone-200/80 bg-[#ebe7e0] shadow-xs lg:top-[61px] lg:z-10 lg:h-[calc(100vh-61px)] lg:self-start lg:border-b-0 lg:shadow-none"
         >
           <PreviewStage
@@ -362,7 +386,6 @@ export function App() {
           />
         </section>
       </main>
-      )}
 
       {/* Dedicated Offscreen Unscaled Export Surface (Zero preview-only chrome) */}
       <div
