@@ -66,6 +66,7 @@ export interface BackgroundSettings {
   fit: BackgroundFit;
   position: BackgroundPosition;
   opacity: number; // 0.1 to 1
+  scale: number; // 0.5 to 2 (50% to 200%)
   bgFill: string; // '' (default neutral) or hex or linear-gradient(...)
   stroke: StrokeSettings;
 }
@@ -80,6 +81,7 @@ export interface ContentBlockSurface {
   overlayType: SurfaceOverlayType;
   overlayColor: string; // hex or linear-gradient(...)
   overlayImage: UploadedImage | null;
+  overlayImageScale: number; // 0.5 to 2 (50% to 200%)
   overlayOpacity: number; // 0 to 1
   stroke: StrokeSettings;
 }
@@ -236,6 +238,7 @@ export const INITIAL_BACKGROUND: BackgroundSettings = {
   fit: 'cover',
   position: 'center',
   opacity: 1,
+  scale: 1,
   bgFill: '',
   stroke: { ...INITIAL_CARD_STROKE },
 };
@@ -247,6 +250,7 @@ export const INITIAL_BLOCK_SURFACE: ContentBlockSurface = {
   overlayType: 'none',
   overlayColor: '#000000',
   overlayImage: null,
+  overlayImageScale: 1,
   overlayOpacity: 0.25,
   stroke: { ...INITIAL_BLOCK_STROKE },
 };

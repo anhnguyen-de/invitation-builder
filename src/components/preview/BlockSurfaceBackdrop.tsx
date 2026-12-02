@@ -52,6 +52,11 @@ export function BlockSurfaceBackdrop({ surface }: BlockSurfaceBackdropProps) {
           className="absolute inset-0 h-full w-full object-cover"
           style={{
             opacity: surface.overlayOpacity,
+            transform:
+              (surface.overlayImageScale ?? 1) !== 1
+                ? `scale(${surface.overlayImageScale})`
+                : undefined,
+            transformOrigin: 'center center',
           }}
         />
       )}

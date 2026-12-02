@@ -49,6 +49,7 @@ function BackgroundConfigCard({
 
   const presets = getBackgroundPresetsForFormat(presetFormat);
   const opacityPercent = Math.round((settings.opacity ?? 1) * 100);
+  const scalePercent = Math.round((settings.scale ?? 1) * 100);
 
   const handleSelectPreset = async (preset: BackgroundPreset) => {
     setPresetError(null);
@@ -188,6 +189,43 @@ function BackgroundConfigCard({
               value={opacityPercent}
               onChange={(e) =>
                 onChange({ ...settings, opacity: Number(e.target.value) / 100 })
+              }
+              className="h-1.5 w-full accent-stone-900 cursor-pointer"
+            />
+          </div>
+
+          {/* Background Image Scale (Zoom) slider */}
+          <div className="space-y-1">
+            <div className="flex items-center justify-between gap-2 text-[11px] text-stone-600">
+              <label htmlFor={`${idPrefix}-scale`}>
+                Kích thước ảnh nền (Zoom)
+              </label>
+              <div className="flex items-center gap-1.5">
+                <span className="font-semibold text-stone-800 tabular-nums">
+                  {scalePercent}%
+                </span>
+                {scalePercent !== 100 && (
+                  <button
+                    type="button"
+                    onClick={() => onChange({ ...settings, scale: 1 })}
+                    title="Đặt lại 100%"
+                    className="inline-flex items-center gap-0.5 rounded border border-stone-200 bg-stone-50 px-1.5 py-0.5 text-[10px] font-medium text-stone-600 hover:bg-stone-100 cursor-pointer"
+                  >
+                    <RotateCcw className="h-2.5 w-2.5" />
+                    100%
+                  </button>
+                )}
+              </div>
+            </div>
+            <input
+              id={`${idPrefix}-scale`}
+              type="range"
+              min={50}
+              max={200}
+              step={5}
+              value={scalePercent}
+              onChange={(e) =>
+                onChange({ ...settings, scale: Number(e.target.value) / 100 })
               }
               className="h-1.5 w-full accent-stone-900 cursor-pointer"
             />

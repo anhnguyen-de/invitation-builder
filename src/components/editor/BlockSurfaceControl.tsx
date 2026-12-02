@@ -206,7 +206,7 @@ export function BlockSurfaceControl({
         )}
 
         {surface.overlayType === 'image' && (
-          <div className="pt-1">
+          <div className="space-y-2 pt-1">
             <ImageUploadControl
               id={`${idPrefix}-overlay-image`}
               image={surface.overlayImage}
@@ -217,6 +217,33 @@ export function BlockSurfaceControl({
               helperText="PNG, JPG, WebP hoặc SVG"
               previewHeightClass="h-14"
             />
+            {surface.overlayImage && (
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[11px] text-stone-600">
+                  <label htmlFor={`${idPrefix}-overlay-scale`}>
+                    Kích thước ảnh lớp phủ (Zoom)
+                  </label>
+                  <span className="font-semibold text-stone-800 tabular-nums">
+                    {Math.round((surface.overlayImageScale ?? 1) * 100)}%
+                  </span>
+                </div>
+                <input
+                  id={`${idPrefix}-overlay-scale`}
+                  type="range"
+                  min={50}
+                  max={200}
+                  step={5}
+                  value={Math.round((surface.overlayImageScale ?? 1) * 100)}
+                  onChange={(e) =>
+                    onChange({
+                      ...surface,
+                      overlayImageScale: Number(e.target.value) / 100,
+                    })
+                  }
+                  className="h-1.5 w-full accent-stone-900 cursor-pointer"
+                />
+              </div>
+            )}
           </div>
         )}
 

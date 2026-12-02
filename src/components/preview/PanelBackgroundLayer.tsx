@@ -22,6 +22,14 @@ const OBJECT_POSITION_CLASS: Record<BackgroundPosition, string> = {
   right: 'object-right',
 };
 
+const TRANSFORM_ORIGIN_MAP: Record<BackgroundPosition, string> = {
+  center: 'center center',
+  top: 'center top',
+  bottom: 'center bottom',
+  left: 'left center',
+  right: 'right center',
+};
+
 export function PanelBackgroundLayer({
   settings,
   textTheme,
@@ -31,6 +39,12 @@ export function PanelBackgroundLayer({
   const fitClass = settings.fit === 'contain' ? 'object-contain' : 'object-cover';
   const posClass = OBJECT_POSITION_CLASS[settings.position];
   const imgOpacity = settings.opacity ?? 1;
+  const imgScale = settings.scale ?? 1;
+  const imgStyle = {
+    opacity: imgOpacity,
+    transform: imgScale !== 1 ? `scale(${imgScale})` : undefined,
+    transformOrigin: TRANSFORM_ORIGIN_MAP[settings.position],
+  };
 
   const baseFillStyle = settings.bgFill
     ? getFillStyle(settings.bgFill, 1)
@@ -54,7 +68,7 @@ export function PanelBackgroundLayer({
             <img
               src={settings.image.dataUrl}
               alt=""
-              style={{ opacity: imgOpacity }}
+              style={imgStyle}
               className={`h-full w-full ${fitClass} ${posClass}`}
             />
           </div>
@@ -62,7 +76,7 @@ export function PanelBackgroundLayer({
           <img
             src={settings.image.dataUrl}
             alt=""
-            style={{ opacity: imgOpacity }}
+            style={imgStyle}
             className={`h-full w-full ${fitClass} ${posClass}`}
           />
         ))}
