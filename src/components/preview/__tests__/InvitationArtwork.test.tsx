@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import {
   FIXED_COMPANY_NAME,
+  FIXED_DEPARTMENT_NAME,
   FIXED_INVITATION_LINE,
   FIXED_MINISTRY_NAME,
   FIXED_SCHEDULE_HEADING,
@@ -57,6 +58,7 @@ describe('InvitationArtwork rendering and export parity', () => {
     // Fixed visible header & invitation lines remain rendered
     expect(exportHtml).toContain(FIXED_MINISTRY_NAME);
     expect(exportHtml).toContain(FIXED_COMPANY_NAME);
+    expect(exportHtml).toContain(FIXED_DEPARTMENT_NAME);
     expect(exportHtml).toContain(FIXED_INVITATION_LINE);
   });
 
@@ -102,6 +104,7 @@ describe('InvitationArtwork rendering and export parity', () => {
       visibility: {
         ministryName: false,
         companyName: false,
+        departmentName: false,
         companyLogo: false,
         invitationLine: false,
         attendeeName: true,
@@ -117,6 +120,7 @@ describe('InvitationArtwork rendering and export parity', () => {
     );
 
     expect(html).not.toContain(FIXED_MINISTRY_NAME);
+    expect(html).not.toContain(FIXED_DEPARTMENT_NAME);
     expect(html).not.toContain('CÔNG TY CỔ PHẦN CÔNG NGHỆ MINH ANH');
     expect(html).not.toContain('data:image/png;base64,iVBORw0KGgo=');
     expect(html).not.toContain(FIXED_INVITATION_LINE);

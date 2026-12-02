@@ -31,6 +31,7 @@ export interface BlockOffset {
 export type MovableBlockKey =
   | 'ministryName'
   | 'companyName'
+  | 'departmentName'
   | 'companyLogo'
   | 'invitationLine'
   | 'attendeeName'
@@ -64,6 +65,7 @@ export interface ScheduleItem {
 export interface VisibilityState {
   ministryName: boolean;
   companyName: boolean;
+  departmentName: boolean;
   companyLogo: boolean;
   invitationLine: boolean;
   attendeeName: boolean;
@@ -76,6 +78,7 @@ export interface VisibilityState {
 export interface FieldFonts {
   ministryName: FontOptionId;
   companyName: FontOptionId;
+  departmentName: FontOptionId;
   invitationLine: FontOptionId;
   attendeeName: FontOptionId;
   programTitle: FontOptionId;
@@ -90,6 +93,7 @@ export interface FieldFonts {
 export interface FieldColors {
   ministryName: string;
   companyName: string;
+  departmentName: string;
   invitationLine: string;
   attendeeName: string;
   programTitle: string;
@@ -104,6 +108,7 @@ export interface FieldColors {
 export interface FieldFontSizes {
   ministryName: number | null;
   companyName: number | null;
+  departmentName: number | null;
   invitationLine: number | null;
   attendeeName: number | null;
   programTitle: number | null;
@@ -165,6 +170,7 @@ export interface InvitationState {
 export const FIXED_MINISTRY_NAME = 'BỘ CÔNG AN';
 export const FIXED_COMPANY_NAME =
   'TỔNG CÔNG TY CÔNG NGHỆ CÔNG NGHIỆP TOÀN CẦU';
+export const FIXED_DEPARTMENT_NAME = 'Phòng Phát triển Dự án 2';
 export const FIXED_INVITATION_LINE = 'Trân trọng kính mời';
 export const FIXED_SCHEDULE_HEADING = 'Nội dung chương trình';
 
@@ -181,6 +187,7 @@ export const INITIAL_BACKGROUND: BackgroundSettings = {
 export const DEFAULT_FIELD_FONTS: FieldFonts = {
   ministryName: 'mona-sans',
   companyName: 'mona-sans',
+  departmentName: 'mona-sans',
   invitationLine: 'be-vietnam-pro',
   attendeeName: 'source-serif-4',
   programTitle: 'source-serif-4',
@@ -194,6 +201,7 @@ export const DEFAULT_FIELD_FONTS: FieldFonts = {
 export const DEFAULT_FIELD_COLORS: FieldColors = {
   ministryName: '',
   companyName: '',
+  departmentName: '',
   invitationLine: '',
   attendeeName: '',
   programTitle: '',
@@ -207,6 +215,7 @@ export const DEFAULT_FIELD_COLORS: FieldColors = {
 export const DEFAULT_FIELD_FONT_SIZES: FieldFontSizes = {
   ministryName: null,
   companyName: null,
+  departmentName: null,
   invitationLine: null,
   attendeeName: null,
   programTitle: null,
@@ -220,6 +229,7 @@ export const DEFAULT_FIELD_FONT_SIZES: FieldFontSizes = {
 export const DEFAULT_BLOCK_OFFSETS: BlockOffsets = {
   ministryName: { x: 0, y: 0 },
   companyName: { x: 0, y: 0 },
+  departmentName: { x: 0, y: 0 },
   companyLogo: { x: 0, y: 0 },
   invitationLine: { x: 0, y: 0 },
   attendeeName: { x: 0, y: 0 },
@@ -260,6 +270,7 @@ export const INITIAL_INVITATION_STATE: InvitationState = {
   offsets: {
     ministryName: { x: 0, y: 0 },
     companyName: { x: 0, y: 0 },
+    departmentName: { x: 0, y: 0 },
     companyLogo: { x: 0, y: 0 },
     invitationLine: { x: 0, y: 0 },
     attendeeName: { x: 0, y: 0 },
@@ -271,6 +282,7 @@ export const INITIAL_INVITATION_STATE: InvitationState = {
   visibility: {
     ministryName: true,
     companyName: true,
+    departmentName: true,
     companyLogo: true,
     invitationLine: true,
     attendeeName: true,

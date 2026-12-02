@@ -6,6 +6,7 @@ import type {
 } from '../../types/invitation';
 import {
   FIXED_COMPANY_NAME,
+  FIXED_DEPARTMENT_NAME,
   FIXED_INVITATION_LINE,
   FIXED_MINISTRY_NAME,
   PANEL_HEIGHT,
@@ -74,6 +75,7 @@ export function InvitationInfoPanel({
 
   const ministrySize = state.fontSizes.ministryName ?? 14;
   const companySize = state.fontSizes.companyName ?? companyTypo.fontSizePx;
+  const departmentSize = state.fontSizes.departmentName ?? 13;
   const invitationLineSize =
     state.fontSizes.invitationLine ??
     (state.fonts.invitationLine === 'svn-ameyallinda' ? 24 : 15);
@@ -85,7 +87,9 @@ export function InvitationInfoPanel({
 
   const hasVenueContent = venueName.length > 0 || venueAddress.length > 0;
   const hasHeaderTexts =
-    state.visibility.ministryName || state.visibility.companyName;
+    state.visibility.ministryName ||
+    state.visibility.companyName ||
+    state.visibility.departmentName;
   const hasTopSection = hasHeaderTexts || state.visibility.companyLogo;
 
   const bindDrag = (key: MovableBlockKey) =>
@@ -137,6 +141,29 @@ export function InvitationInfoPanel({
             }}
           >
             {companyName}
+          </p>
+        </DraggableLayer>
+      )}
+
+      {state.visibility.departmentName && (
+        <DraggableLayer
+          offset={state.offsets.departmentName}
+          mode={mode}
+          previewScale={previewScale}
+          label={FIXED_DEPARTMENT_NAME}
+          onChangeOffset={bindDrag('departmentName')}
+          className="w-full max-w-[460px]"
+        >
+          <p
+            className={`w-full font-medium tracking-[0.06em] break-words text-balance ${secondaryText}`}
+            style={{
+              fontFamily: getFontStack(state.fonts.departmentName),
+              fontSize: `${departmentSize}px`,
+              lineHeight: 1.35,
+              color: state.colors.departmentName || undefined,
+            }}
+          >
+            {FIXED_DEPARTMENT_NAME}
           </p>
         </DraggableLayer>
       )}

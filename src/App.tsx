@@ -129,6 +129,7 @@ export function App() {
       offsets: {
         ministryName: { ...DEFAULT_BLOCK_OFFSETS.ministryName },
         companyName: { ...DEFAULT_BLOCK_OFFSETS.companyName },
+        departmentName: { ...DEFAULT_BLOCK_OFFSETS.departmentName },
         companyLogo: { ...DEFAULT_BLOCK_OFFSETS.companyLogo },
         invitationLine: { ...DEFAULT_BLOCK_OFFSETS.invitationLine },
         attendeeName: { ...DEFAULT_BLOCK_OFFSETS.attendeeName },

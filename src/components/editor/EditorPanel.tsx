@@ -28,6 +28,7 @@ import type {
 } from '../../types/invitation';
 import {
   FIXED_COMPANY_NAME,
+  FIXED_DEPARTMENT_NAME,
   FIXED_INVITATION_LINE,
   FIXED_MINISTRY_NAME,
 } from '../../types/invitation';
@@ -160,10 +161,35 @@ export function EditorPanel({
     </VisibilityFieldCard>
   );
 
+  const departmentCard = (
+    <VisibilityFieldCard
+      id="field-department-name"
+      orderNumber={state.headerOrder === 'logo-first' ? 4 : 3}
+      label={FIXED_DEPARTMENT_NAME}
+      description="Dòng phòng ban cố định"
+      visible={state.visibility.departmentName}
+      onToggleVisibility={(v) => onChangeVisibility('departmentName', v)}
+    >
+      <FontAndColorControl
+        id="department-name"
+        font={state.fonts.departmentName}
+        color={state.colors.departmentName}
+        fontSize={state.fontSizes.departmentName}
+        defaultFontSize={13}
+        minFontSize={10}
+        maxFontSize={26}
+        textTheme={state.textTheme}
+        onChangeFont={(font) => onChangeFont('departmentName', font)}
+        onChangeColor={(color) => onChangeColor('departmentName', color)}
+        onChangeFontSize={(size) => onChangeFontSize('departmentName', size)}
+      />
+    </VisibilityFieldCard>
+  );
+
   const logoCard = (
     <VisibilityFieldCard
       id="field-company-logo"
-      orderNumber={state.headerOrder === 'logo-first' ? 1 : 3}
+      orderNumber={state.headerOrder === 'logo-first' ? 1 : 4}
       label="Logo công ty"
       visible={state.visibility.companyLogo}
       onToggleVisibility={(v) => onChangeVisibility('companyLogo', v)}
@@ -431,25 +457,27 @@ export function EditorPanel({
         </div>
 
         <div className="space-y-2.5">
-          {/* 1, 2, 3: Header blocks in active order */}
+          {/* 1, 2, 3, 4: Header blocks in active order */}
           {state.headerOrder === 'logo-first' ? (
             <>
               {logoCard}
               {ministryCard}
               {companyCard}
+              {departmentCard}
             </>
           ) : (
             <>
               {ministryCard}
               {companyCard}
+              {departmentCard}
               {logoCard}
             </>
           )}
 
-          {/* 4. Fixed Invitation Line */}
+          {/* 5. Fixed Invitation Line */}
           <VisibilityFieldCard
             id="field-invitation-line"
-            orderNumber={4}
+            orderNumber={5}
             label={FIXED_INVITATION_LINE}
             description="Dòng mở đầu cố định trên thiệp"
             visible={state.visibility.invitationLine}
@@ -474,10 +502,10 @@ export function EditorPanel({
             />
           </VisibilityFieldCard>
 
-          {/* 5. Attendee Name */}
+          {/* 6. Attendee Name */}
           <VisibilityFieldCard
             id="field-attendee-name"
-            orderNumber={5}
+            orderNumber={6}
             label="Tên người tham dự"
             visible={state.visibility.attendeeName}
             onToggleVisibility={(v) => onChangeVisibility('attendeeName', v)}
@@ -514,10 +542,10 @@ export function EditorPanel({
             )}
           </VisibilityFieldCard>
 
-          {/* 6. Program / Event Title (Text or Image Mode) */}
+          {/* 7. Program / Event Title (Text or Image Mode) */}
           <VisibilityFieldCard
             id="field-program-title"
-            orderNumber={6}
+            orderNumber={7}
             label="Tên chương trình"
             visible={state.visibility.programTitle}
             onToggleVisibility={(v) => onChangeVisibility('programTitle', v)}
@@ -611,10 +639,10 @@ export function EditorPanel({
             </div>
           </VisibilityFieldCard>
 
-          {/* 7. Event Date and Time */}
+          {/* 8. Event Date and Time */}
           <VisibilityFieldCard
             id="field-event-date"
-            orderNumber={7}
+            orderNumber={8}
             label="Thời gian"
             visible={state.visibility.dateTime}
             onToggleVisibility={(v) => onChangeVisibility('dateTime', v)}
@@ -689,10 +717,10 @@ export function EditorPanel({
             </div>
           </VisibilityFieldCard>
 
-          {/* 8. Venue Block (Two lines: Name + Address) */}
+          {/* 9. Venue Block (Two lines: Name + Address) */}
           <VisibilityFieldCard
             id="field-venue-name"
-            orderNumber={8}
+            orderNumber={9}
             label="Địa điểm"
             visible={state.visibility.venue}
             onToggleVisibility={(v) => onChangeVisibility('venue', v)}
