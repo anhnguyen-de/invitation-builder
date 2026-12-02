@@ -2,6 +2,12 @@ import type { FontOptionId } from '../config/fonts';
 
 export type CardFormat = 'single' | 'double';
 
+export type ActivePageTab = 'invitation' | 'birthday';
+
+export type TextSourceMode = 'fixed' | 'custom';
+
+export type LogoSourceMode = 'preset' | 'upload';
+
 export type TitleMode = 'text' | 'image';
 
 export type BackgroundFit = 'cover' | 'contain';
@@ -158,12 +164,30 @@ export interface InvitationState {
 
   // Content in exact card order
   headerOrder: HeaderOrder;
+
+  ministryMode: TextSourceMode;
+  customMinistryName: string;
+
+  companyMode: TextSourceMode;
   companyName: string;
-  companyLogo: UploadedImage | null;
+  customCompanyName: string;
+
+  departmentMode: TextSourceMode;
+  customDepartmentName: string;
+
+  logoMode: LogoSourceMode;
+  companyLogo: UploadedImage | null; // active preset logo
+  customCompanyLogo: UploadedImage | null; // user-uploaded logo
   companyLogoHeight: number; // 40 to 150 px (aspect ratio preserved)
-  // Fixed line: "Trân trọng kính mời"
+
+  invitationLineMode: TextSourceMode;
+  customInvitationLine: string;
+
   attendeeName: string;
+
+  attendLineMode: TextSourceMode;
   attendLineText: AttendLineOption;
+  customAttendLine: string;
 
   titleMode: TitleMode;
   programTitleText: string;
@@ -327,11 +351,23 @@ export const DEFAULT_LOGO_HEIGHT = 76;
 export const INITIAL_INVITATION_STATE: InvitationState = {
   format: 'single',
   headerOrder: 'text-first',
+  ministryMode: 'fixed',
+  customMinistryName: '',
+  companyMode: 'fixed',
   companyName: FIXED_COMPANY_NAME,
+  customCompanyName: '',
+  departmentMode: 'fixed',
+  customDepartmentName: '',
+  logoMode: 'preset',
   companyLogo: null,
+  customCompanyLogo: null,
   companyLogoHeight: DEFAULT_LOGO_HEIGHT,
+  invitationLineMode: 'fixed',
+  customInvitationLine: '',
   attendeeName: '',
+  attendLineMode: 'fixed',
   attendLineText: FIXED_ATTEND_LINE,
+  customAttendLine: '',
   titleMode: 'text',
   programTitleText: '',
   programTitleImage: null,

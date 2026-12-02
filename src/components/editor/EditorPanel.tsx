@@ -23,6 +23,7 @@ import type {
   FieldFontSizes,
   HeaderOrder,
   InvitationState,
+  TextSourceMode,
   TitleMode,
   VisibilityState,
 } from '../../types/invitation';
@@ -112,28 +113,84 @@ export function EditorPanel({
     onChangeState({ titleMode });
   };
 
+  const renderModeToggle = (
+    mode: TextSourceMode,
+    onSelect: (next: TextSourceMode) => void,
+    fixedLabel = 'Dòng cố định',
+  ) => (
+    <div className="grid grid-cols-2 gap-1 rounded-lg bg-stone-100 p-1">
+      <button
+        type="button"
+        onClick={() => onSelect('fixed')}
+        aria-pressed={mode === 'fixed'}
+        className={`rounded-md px-2 py-1 text-xs font-medium transition cursor-pointer ${
+          mode === 'fixed'
+            ? 'bg-stone-900 text-white shadow-xs'
+            : 'text-stone-600 hover:text-stone-900'
+        }`}
+      >
+        {fixedLabel}
+      </button>
+      <button
+        type="button"
+        onClick={() => onSelect('custom')}
+        aria-pressed={mode === 'custom'}
+        className={`rounded-md px-2 py-1 text-xs font-medium transition cursor-pointer ${
+          mode === 'custom'
+            ? 'bg-stone-900 text-white shadow-xs'
+            : 'text-stone-600 hover:text-stone-900'
+        }`}
+      >
+        Tự nhập nội dung
+      </button>
+    </div>
+  );
+
   const ministryCard = (
     <VisibilityFieldCard
       id="field-ministry-name"
       orderNumber={state.headerOrder === 'logo-first' ? 2 : 1}
-      label={FIXED_MINISTRY_NAME}
-      description="Dòng cơ quan chủ quản cố định"
+      label="Cơ quan chủ quản"
+      description={
+        state.ministryMode === 'fixed' ? FIXED_MINISTRY_NAME : 'Nội dung tự nhập'
+      }
       visible={state.visibility.ministryName}
       onToggleVisibility={(v) => onChangeVisibility('ministryName', v)}
     >
-      <FontAndColorControl
-        id="ministry-name"
-        font={state.fonts.ministryName}
-        color={state.colors.ministryName}
-        fontSize={state.fontSizes.ministryName}
-        defaultFontSize={14}
-        minFontSize={10}
-        maxFontSize={28}
-        textTheme={state.textTheme}
-        onChangeFont={(font) => onChangeFont('ministryName', font)}
-        onChangeColor={(color) => onChangeColor('ministryName', color)}
-        onChangeFontSize={(size) => onChangeFontSize('ministryName', size)}
-      />
+      <div className="space-y-2">
+        {renderModeToggle(state.ministryMode, (ministryMode) =>
+          onChangeState({ ministryMode }),
+        )}
+        {state.ministryMode === 'fixed' ? (
+          <p className="rounded-md bg-stone-100/80 px-2.5 py-1.5 text-xs font-semibold text-stone-800">
+            {FIXED_MINISTRY_NAME}
+          </p>
+        ) : (
+          <input
+            id="field-ministry-name"
+            type="text"
+            value={state.customMinistryName}
+            onChange={(e) =>
+              onChangeState({ customMinistryName: e.target.value })
+            }
+            placeholder="Nhập tên cơ quan chủ quản..."
+            className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 placeholder:text-stone-400 focus:border-stone-900 focus:outline-none"
+          />
+        )}
+        <FontAndColorControl
+          id="ministry-name"
+          font={state.fonts.ministryName}
+          color={state.colors.ministryName}
+          fontSize={state.fontSizes.ministryName}
+          defaultFontSize={14}
+          minFontSize={10}
+          maxFontSize={28}
+          textTheme={state.textTheme}
+          onChangeFont={(font) => onChangeFont('ministryName', font)}
+          onChangeColor={(color) => onChangeColor('ministryName', color)}
+          onChangeFontSize={(size) => onChangeFontSize('ministryName', size)}
+        />
+      </div>
     </VisibilityFieldCard>
   );
 
@@ -141,24 +198,47 @@ export function EditorPanel({
     <VisibilityFieldCard
       id="field-company-name"
       orderNumber={state.headerOrder === 'logo-first' ? 3 : 2}
-      label="Tên công ty (cố định)"
-      description={FIXED_COMPANY_NAME}
+      label="Tên công ty"
+      description={
+        state.companyMode === 'fixed' ? FIXED_COMPANY_NAME : 'Nội dung tự nhập'
+      }
       visible={state.visibility.companyName}
       onToggleVisibility={(v) => onChangeVisibility('companyName', v)}
     >
-      <FontAndColorControl
-        id="company-name"
-        font={state.fonts.companyName}
-        color={state.colors.companyName}
-        fontSize={state.fontSizes.companyName}
-        defaultFontSize={companyTypo.fontSizePx}
-        minFontSize={10}
-        maxFontSize={26}
-        textTheme={state.textTheme}
-        onChangeFont={(font) => onChangeFont('companyName', font)}
-        onChangeColor={(color) => onChangeColor('companyName', color)}
-        onChangeFontSize={(size) => onChangeFontSize('companyName', size)}
-      />
+      <div className="space-y-2">
+        {renderModeToggle(state.companyMode, (companyMode) =>
+          onChangeState({ companyMode }),
+        )}
+        {state.companyMode === 'fixed' ? (
+          <p className="rounded-md bg-stone-100/80 px-2.5 py-1.5 text-xs font-semibold text-stone-800">
+            {FIXED_COMPANY_NAME}
+          </p>
+        ) : (
+          <input
+            id="field-company-name"
+            type="text"
+            value={state.customCompanyName}
+            onChange={(e) =>
+              onChangeState({ customCompanyName: e.target.value })
+            }
+            placeholder="Nhập tên công ty..."
+            className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 placeholder:text-stone-400 focus:border-stone-900 focus:outline-none"
+          />
+        )}
+        <FontAndColorControl
+          id="company-name"
+          font={state.fonts.companyName}
+          color={state.colors.companyName}
+          fontSize={state.fontSizes.companyName}
+          defaultFontSize={companyTypo.fontSizePx}
+          minFontSize={10}
+          maxFontSize={26}
+          textTheme={state.textTheme}
+          onChangeFont={(font) => onChangeFont('companyName', font)}
+          onChangeColor={(color) => onChangeColor('companyName', color)}
+          onChangeFontSize={(size) => onChangeFontSize('companyName', size)}
+        />
+      </div>
     </VisibilityFieldCard>
   );
 
@@ -166,24 +246,49 @@ export function EditorPanel({
     <VisibilityFieldCard
       id="field-department-name"
       orderNumber={state.headerOrder === 'logo-first' ? 4 : 3}
-      label={FIXED_DEPARTMENT_NAME}
-      description="Dòng phòng ban cố định"
+      label="Phòng ban / Đơn vị"
+      description={
+        state.departmentMode === 'fixed'
+          ? FIXED_DEPARTMENT_NAME
+          : 'Nội dung tự nhập'
+      }
       visible={state.visibility.departmentName}
       onToggleVisibility={(v) => onChangeVisibility('departmentName', v)}
     >
-      <FontAndColorControl
-        id="department-name"
-        font={state.fonts.departmentName}
-        color={state.colors.departmentName}
-        fontSize={state.fontSizes.departmentName}
-        defaultFontSize={13}
-        minFontSize={10}
-        maxFontSize={26}
-        textTheme={state.textTheme}
-        onChangeFont={(font) => onChangeFont('departmentName', font)}
-        onChangeColor={(color) => onChangeColor('departmentName', color)}
-        onChangeFontSize={(size) => onChangeFontSize('departmentName', size)}
-      />
+      <div className="space-y-2">
+        {renderModeToggle(state.departmentMode, (departmentMode) =>
+          onChangeState({ departmentMode }),
+        )}
+        {state.departmentMode === 'fixed' ? (
+          <p className="rounded-md bg-stone-100/80 px-2.5 py-1.5 text-xs font-semibold text-stone-800">
+            {FIXED_DEPARTMENT_NAME}
+          </p>
+        ) : (
+          <input
+            id="field-department-name"
+            type="text"
+            value={state.customDepartmentName}
+            onChange={(e) =>
+              onChangeState({ customDepartmentName: e.target.value })
+            }
+            placeholder="Nhập tên phòng ban / đơn vị..."
+            className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 placeholder:text-stone-400 focus:border-stone-900 focus:outline-none"
+          />
+        )}
+        <FontAndColorControl
+          id="department-name"
+          font={state.fonts.departmentName}
+          color={state.colors.departmentName}
+          fontSize={state.fontSizes.departmentName}
+          defaultFontSize={13}
+          minFontSize={10}
+          maxFontSize={26}
+          textTheme={state.textTheme}
+          onChangeFont={(font) => onChangeFont('departmentName', font)}
+          onChangeColor={(color) => onChangeColor('departmentName', color)}
+          onChangeFontSize={(size) => onChangeFontSize('departmentName', size)}
+        />
+      </div>
     </VisibilityFieldCard>
   );
 
@@ -197,9 +302,15 @@ export function EditorPanel({
     >
       <CompanyLogoSelector
         id="field-company-logo"
-        image={state.companyLogo}
+        logoMode={state.logoMode}
+        presetLogo={state.companyLogo}
+        customLogo={state.customCompanyLogo}
         logoHeight={state.companyLogoHeight}
-        onChange={(companyLogo) => onChangeState({ companyLogo })}
+        onChangeLogoMode={(logoMode) => onChangeState({ logoMode })}
+        onChangePresetLogo={(companyLogo) => onChangeState({ companyLogo })}
+        onChangeCustomLogo={(customCompanyLogo) =>
+          onChangeState({ customCompanyLogo })
+        }
         onChangeLogoHeight={(companyLogoHeight) =>
           onChangeState({ companyLogoHeight })
         }
@@ -483,32 +594,58 @@ export function EditorPanel({
             </>
           )}
 
-          {/* 5. Fixed Invitation Line */}
+          {/* 5. Invitation Line (Fixed or Custom) */}
           <VisibilityFieldCard
             id="field-invitation-line"
             orderNumber={5}
-            label={FIXED_INVITATION_LINE}
-            description="Dòng mở đầu cố định trên thiệp"
+            label="Lời mở đầu"
+            description={
+              state.invitationLineMode === 'fixed'
+                ? FIXED_INVITATION_LINE
+                : 'Nội dung tự nhập'
+            }
             visible={state.visibility.invitationLine}
             onToggleVisibility={(v) => onChangeVisibility('invitationLine', v)}
           >
-            <FontAndColorControl
-              id="invitation-line"
-              font={state.fonts.invitationLine}
-              color={state.colors.invitationLine}
-              fontSize={state.fontSizes.invitationLine}
-              defaultFontSize={
-                state.fonts.invitationLine === 'svn-ameyallinda' ? 24 : 15
-              }
-              minFontSize={11}
-              maxFontSize={36}
-              textTheme={state.textTheme}
-              onChangeFont={(font) => onChangeFont('invitationLine', font)}
-              onChangeColor={(color) => onChangeColor('invitationLine', color)}
-              onChangeFontSize={(size) =>
-                onChangeFontSize('invitationLine', size)
-              }
-            />
+            <div className="space-y-2">
+              {renderModeToggle(
+                state.invitationLineMode,
+                (invitationLineMode) => onChangeState({ invitationLineMode }),
+              )}
+              {state.invitationLineMode === 'fixed' ? (
+                <p className="rounded-md bg-stone-100/80 px-2.5 py-1.5 text-xs font-semibold text-stone-800">
+                  {FIXED_INVITATION_LINE}
+                </p>
+              ) : (
+                <input
+                  id="field-invitation-line"
+                  type="text"
+                  value={state.customInvitationLine}
+                  onChange={(e) =>
+                    onChangeState({ customInvitationLine: e.target.value })
+                  }
+                  placeholder="Nhập lời mở đầu..."
+                  className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 placeholder:text-stone-400 focus:border-stone-900 focus:outline-none"
+                />
+              )}
+              <FontAndColorControl
+                id="invitation-line"
+                font={state.fonts.invitationLine}
+                color={state.colors.invitationLine}
+                fontSize={state.fontSizes.invitationLine}
+                defaultFontSize={
+                  state.fonts.invitationLine === 'svn-ameyallinda' ? 24 : 15
+                }
+                minFontSize={11}
+                maxFontSize={36}
+                textTheme={state.textTheme}
+                onChangeFont={(font) => onChangeFont('invitationLine', font)}
+                onChangeColor={(color) => onChangeColor('invitationLine', color)}
+                onChangeFontSize={(size) =>
+                  onChangeFontSize('invitationLine', size)
+                }
+              />
+            </div>
           </VisibilityFieldCard>
 
           {/* 6. Attendee Name */}
@@ -551,7 +688,7 @@ export function EditorPanel({
             )}
           </VisibilityFieldCard>
 
-          {/* 7. Selectable Attend Line */}
+          {/* 7. Selectable or Custom Attend Line */}
           <VisibilityFieldCard
             id="field-attend-line"
             orderNumber={7}
@@ -561,23 +698,42 @@ export function EditorPanel({
             onToggleVisibility={(v) => onChangeVisibility('attendLine', v)}
           >
             <div className="space-y-2">
-              <div className="grid grid-cols-2 gap-1.5">
-                {ATTEND_LINE_OPTIONS.map((option) => (
-                  <button
-                    key={option}
-                    type="button"
-                    aria-pressed={state.attendLineText === option}
-                    onClick={() => onChangeState({ attendLineText: option })}
-                    className={`rounded-lg border px-2.5 py-1.5 text-xs font-medium transition cursor-pointer ${
-                      state.attendLineText === option
-                        ? 'border-stone-900 bg-stone-900 text-white shadow-xs'
-                        : 'border-stone-200 bg-white text-stone-700 hover:border-stone-400'
-                    }`}
-                  >
-                    {option}
-                  </button>
-                ))}
-              </div>
+              {renderModeToggle(
+                state.attendLineMode,
+                (attendLineMode) => onChangeState({ attendLineMode }),
+                'Chọn mẫu có sẵn',
+              )}
+
+              {state.attendLineMode === 'fixed' ? (
+                <div className="grid grid-cols-2 gap-1.5">
+                  {ATTEND_LINE_OPTIONS.map((option) => (
+                    <button
+                      key={option}
+                      type="button"
+                      aria-pressed={state.attendLineText === option}
+                      onClick={() => onChangeState({ attendLineText: option })}
+                      className={`rounded-lg border px-2.5 py-1.5 text-xs font-medium transition cursor-pointer ${
+                        state.attendLineText === option
+                          ? 'border-stone-900 bg-stone-900 text-white shadow-xs'
+                          : 'border-stone-200 bg-white text-stone-700 hover:border-stone-400'
+                      }`}
+                    >
+                      {option}
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <input
+                  id="field-attend-line"
+                  type="text"
+                  value={state.customAttendLine}
+                  onChange={(e) =>
+                    onChangeState({ customAttendLine: e.target.value })
+                  }
+                  placeholder="Nhập lời dẫn tham dự..."
+                  className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 placeholder:text-stone-400 focus:border-stone-900 focus:outline-none"
+                />
+              )}
 
               <FontAndColorControl
                 id="attend-line"

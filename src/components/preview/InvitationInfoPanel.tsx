@@ -70,7 +70,29 @@ export function InvitationInfoPanel({
         ? 'justify-end'
         : 'justify-center';
 
-  const companyName = state.companyName.trim() || FIXED_COMPANY_NAME;
+  const ministryName =
+    state.ministryMode === 'custom'
+      ? state.customMinistryName.trim()
+      : FIXED_MINISTRY_NAME;
+  const companyName =
+    state.companyMode === 'custom'
+      ? state.customCompanyName.trim()
+      : state.companyName.trim() || FIXED_COMPANY_NAME;
+  const departmentName =
+    state.departmentMode === 'custom'
+      ? state.customDepartmentName.trim()
+      : FIXED_DEPARTMENT_NAME;
+  const invitationLine =
+    state.invitationLineMode === 'custom'
+      ? state.customInvitationLine.trim()
+      : FIXED_INVITATION_LINE;
+  const attendLine =
+    state.attendLineMode === 'custom'
+      ? state.customAttendLine.trim()
+      : state.attendLineText || FIXED_ATTEND_LINE;
+  const activeLogo =
+    state.logoMode === 'upload' ? state.customCompanyLogo : state.companyLogo;
+
   const attendeeName = state.attendeeName.trim();
   const programTitleText = state.programTitleText.trim();
   const formattedDateTime = formatEventDateTime(state.eventDate, state.eventTime);
@@ -110,79 +132,106 @@ export function InvitationInfoPanel({
 
   const headerTextsBlock = hasHeaderTexts ? (
     <div className={`flex w-full flex-col gap-1 ${alignItemsClass}`}>
-      {state.visibility.ministryName && (
-        <DraggableLayer
-          offset={state.offsets.ministryName}
-          mode={mode}
-          previewScale={previewScale}
-          label={FIXED_MINISTRY_NAME}
-          onChangeOffset={bindDrag('ministryName')}
-          className="w-full max-w-[460px]"
-        >
-          <p
-            className={`w-full font-semibold uppercase tracking-[0.14em] break-words text-balance ${secondaryText}`}
-            style={{
-              fontFamily: getFontStack(state.fonts.ministryName),
-              fontSize: `${ministrySize}px`,
-              lineHeight: 1.3,
-              ...getTextColorStyle(state.colors.ministryName),
-            }}
+      {state.visibility.ministryName &&
+        (ministryName ? (
+          <DraggableLayer
+            offset={state.offsets.ministryName}
+            mode={mode}
+            previewScale={previewScale}
+            label={ministryName}
+            onChangeOffset={bindDrag('ministryName')}
+            className="w-full max-w-[460px]"
           >
-            {FIXED_MINISTRY_NAME}
-          </p>
-        </DraggableLayer>
-      )}
+            <p
+              className={`w-full font-semibold uppercase tracking-[0.14em] break-words text-balance ${secondaryText}`}
+              style={{
+                fontFamily: getFontStack(state.fonts.ministryName),
+                fontSize: `${ministrySize}px`,
+                lineHeight: 1.3,
+                ...getTextColorStyle(state.colors.ministryName),
+              }}
+            >
+              {ministryName}
+            </p>
+          </DraggableLayer>
+        ) : (
+          isPreview && (
+            <div
+              className={`rounded border border-dashed px-3 py-1 text-xs uppercase ${placeholderClass}`}
+            >
+              Cơ quan chủ quản
+            </div>
+          )
+        ))}
 
-      {state.visibility.companyName && (
-        <DraggableLayer
-          offset={state.offsets.companyName}
-          mode={mode}
-          previewScale={previewScale}
-          label="Tên công ty"
-          onChangeOffset={bindDrag('companyName')}
-          className="w-full max-w-[468px]"
-        >
-          <p
-            className={`w-full font-bold uppercase tracking-[0.08em] break-words text-balance ${primaryText}`}
-            style={{
-              fontFamily: getFontStack(state.fonts.companyName),
-              fontSize: `${companySize}px`,
-              lineHeight: companyTypo.lineHeight,
-              ...getTextColorStyle(state.colors.companyName),
-            }}
+      {state.visibility.companyName &&
+        (companyName ? (
+          <DraggableLayer
+            offset={state.offsets.companyName}
+            mode={mode}
+            previewScale={previewScale}
+            label="Tên công ty"
+            onChangeOffset={bindDrag('companyName')}
+            className="w-full max-w-[468px]"
           >
-            {companyName}
-          </p>
-        </DraggableLayer>
-      )}
+            <p
+              className={`w-full font-bold uppercase tracking-[0.08em] break-words text-balance ${primaryText}`}
+              style={{
+                fontFamily: getFontStack(state.fonts.companyName),
+                fontSize: `${companySize}px`,
+                lineHeight: companyTypo.lineHeight,
+                ...getTextColorStyle(state.colors.companyName),
+              }}
+            >
+              {companyName}
+            </p>
+          </DraggableLayer>
+        ) : (
+          isPreview && (
+            <div
+              className={`rounded border border-dashed px-3 py-1 text-xs uppercase ${placeholderClass}`}
+            >
+              Tên công ty
+            </div>
+          )
+        ))}
 
-      {state.visibility.departmentName && (
-        <DraggableLayer
-          offset={state.offsets.departmentName}
-          mode={mode}
-          previewScale={previewScale}
-          label={FIXED_DEPARTMENT_NAME}
-          onChangeOffset={bindDrag('departmentName')}
-          className="w-full max-w-[460px]"
-        >
-          <p
-            className={`w-full font-medium tracking-[0.06em] break-words text-balance ${secondaryText}`}
-            style={{
-              fontFamily: getFontStack(state.fonts.departmentName),
-              fontSize: `${departmentSize}px`,
-              lineHeight: 1.35,
-              ...getTextColorStyle(state.colors.departmentName),
-            }}
+      {state.visibility.departmentName &&
+        (departmentName ? (
+          <DraggableLayer
+            offset={state.offsets.departmentName}
+            mode={mode}
+            previewScale={previewScale}
+            label={departmentName}
+            onChangeOffset={bindDrag('departmentName')}
+            className="w-full max-w-[460px]"
           >
-            {FIXED_DEPARTMENT_NAME}
-          </p>
-        </DraggableLayer>
-      )}
+            <p
+              className={`w-full font-medium tracking-[0.06em] break-words text-balance ${secondaryText}`}
+              style={{
+                fontFamily: getFontStack(state.fonts.departmentName),
+                fontSize: `${departmentSize}px`,
+                lineHeight: 1.35,
+                ...getTextColorStyle(state.colors.departmentName),
+              }}
+            >
+              {departmentName}
+            </p>
+          </DraggableLayer>
+        ) : (
+          isPreview && (
+            <div
+              className={`rounded border border-dashed px-3 py-1 text-xs ${placeholderClass}`}
+            >
+              Phòng ban / Đơn vị
+            </div>
+          )
+        ))}
     </div>
   ) : null;
 
   const logoBlock = state.visibility.companyLogo
-    ? state.companyLogo ? (
+    ? activeLogo ? (
         <DraggableLayer
           offset={state.offsets.companyLogo}
           mode={mode}
@@ -198,8 +247,8 @@ export function InvitationInfoPanel({
             }}
           >
             <img
-              src={state.companyLogo.dataUrl}
-              alt={companyName}
+              src={activeLogo.dataUrl}
+              alt={companyName || 'Logo công ty'}
               style={{
                 maxWidth: `${Math.min(440, Math.round(state.companyLogoHeight * 3.4))}px`,
               }}
@@ -283,28 +332,37 @@ export function InvitationInfoPanel({
 
           {/* Center focal group: Fixed line, Attendee name, Program title */}
           <div className={`relative z-10 flex w-full flex-col gap-3.5 ${alignItemsClass}`}>
-          {/* Fixed Invitation Line */}
-          {state.visibility.invitationLine && (
-            <DraggableLayer
-              offset={state.offsets.invitationLine}
-              mode={mode}
-              previewScale={previewScale}
-              label={FIXED_INVITATION_LINE}
-              onChangeOffset={bindDrag('invitationLine')}
-            >
-              <p
-                className={`font-medium tracking-[0.06em] ${mutedText}`}
-                style={{
-                  fontFamily: getFontStack(state.fonts.invitationLine),
-                  fontSize: `${invitationLineSize}px`,
-                  lineHeight: 1.35,
-                  ...getTextColorStyle(state.colors.invitationLine),
-                }}
+          {/* Invitation Line (Fixed or Custom) */}
+          {state.visibility.invitationLine &&
+            (invitationLine ? (
+              <DraggableLayer
+                offset={state.offsets.invitationLine}
+                mode={mode}
+                previewScale={previewScale}
+                label={invitationLine}
+                onChangeOffset={bindDrag('invitationLine')}
               >
-                {FIXED_INVITATION_LINE}
-              </p>
-            </DraggableLayer>
-          )}
+                <p
+                  className={`font-medium tracking-[0.06em] ${mutedText}`}
+                  style={{
+                    fontFamily: getFontStack(state.fonts.invitationLine),
+                    fontSize: `${invitationLineSize}px`,
+                    lineHeight: 1.35,
+                    ...getTextColorStyle(state.colors.invitationLine),
+                  }}
+                >
+                  {invitationLine}
+                </p>
+              </DraggableLayer>
+            ) : (
+              isPreview && (
+                <div
+                  className={`rounded border border-dashed px-3 py-1 text-xs ${placeholderClass}`}
+                >
+                  Lời mở đầu
+                </div>
+              )
+            ))}
 
           {/* Attendee Name (responsive typography + manual size override) */}
           {state.visibility.attendeeName &&
@@ -348,28 +406,37 @@ export function InvitationInfoPanel({
               )
             ))}
 
-          {/* Selectable Attend Line ("Tham dự" / "Đến tham dự" / "Tới tham dự" / "Tham dự chương trình") */}
-          {state.visibility.attendLine && (
-            <DraggableLayer
-              offset={state.offsets.attendLine}
-              mode={mode}
-              previewScale={previewScale}
-              label={state.attendLineText || FIXED_ATTEND_LINE}
-              onChangeOffset={bindDrag('attendLine')}
-            >
-              <p
-                className={`font-medium tracking-[0.06em] ${mutedText}`}
-                style={{
-                  fontFamily: getFontStack(state.fonts.attendLine),
-                  fontSize: `${attendLineSize}px`,
-                  lineHeight: 1.35,
-                  ...getTextColorStyle(state.colors.attendLine),
-                }}
+          {/* Selectable or Custom Attend Line */}
+          {state.visibility.attendLine &&
+            (attendLine ? (
+              <DraggableLayer
+                offset={state.offsets.attendLine}
+                mode={mode}
+                previewScale={previewScale}
+                label={attendLine}
+                onChangeOffset={bindDrag('attendLine')}
               >
-                {state.attendLineText || FIXED_ATTEND_LINE}
-              </p>
-            </DraggableLayer>
-          )}
+                <p
+                  className={`font-medium tracking-[0.06em] ${mutedText}`}
+                  style={{
+                    fontFamily: getFontStack(state.fonts.attendLine),
+                    fontSize: `${attendLineSize}px`,
+                    lineHeight: 1.35,
+                    ...getTextColorStyle(state.colors.attendLine),
+                  }}
+                >
+                  {attendLine}
+                </p>
+              </DraggableLayer>
+            ) : (
+              isPreview && (
+                <div
+                  className={`rounded border border-dashed px-3 py-1 text-xs ${placeholderClass}`}
+                >
+                  Lời dẫn tham dự
+                </div>
+              )
+            ))}
 
           {/* Subtle divider when center elements and title are both shown */}
           {state.visibility.programTitle &&
