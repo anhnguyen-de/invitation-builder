@@ -1,4 +1,6 @@
-export type FontOptionId =
+import { extractLocalFontFamily } from '../utils/localFonts';
+
+export type BuiltInFontId =
   | 'mona-sans'
   | 'be-vietnam-pro'
   | 'source-serif-4'
@@ -8,6 +10,9 @@ export type FontOptionId =
   | 'quicksand'
   | 'utm-avo'
   | 'svn-ameyallinda';
+
+/** Supports both built-in font IDs and locally scanned system fonts (`local:<family>`) */
+export type FontOptionId = BuiltInFontId | (string & {});
 
 export type FontCategory = 'serif' | 'sans' | 'script';
 
@@ -139,6 +144,11 @@ export function getFontOption(id: FontOptionId): FontOption {
 }
 
 export function getFontStack(id: FontOptionId): string {
+  const localFamily = extractLocalFontFamily(id);
+  if (localFamily) {
+    const safeFamily = localFamily.replace(/'/g, "\\'");
+    return `'${safeFamily}', 'Be Vietnam Pro', system-ui, -apple-system, sans-serif`;
+  }
   return getFontOption(id).stack;
 }
 

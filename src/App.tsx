@@ -19,6 +19,8 @@ import {
 } from './types/invitation';
 import { COMPANY_LOGO_PRESETS, loadPresetLogo } from './config/companyLogos';
 import { preloadInvitationFonts } from './config/fonts';
+import { LocalFontsProvider } from './context/LocalFontsContext';
+import { embedUsedLocalFonts } from './utils/localFonts';
 import { EditorPanel, type ExportTarget } from './components/editor/EditorPanel';
 import { PreviewStage } from './components/preview/PreviewStage';
 import {
@@ -246,6 +248,8 @@ export function App() {
           defaultPrefix,
         );
 
+        await embedUsedLocalFonts(Object.values(state.fonts));
+
         await exportElementToPng({
           element,
           width,
@@ -271,6 +275,7 @@ export function App() {
   );
 
   return (
+    <LocalFontsProvider>
     <div className="min-h-screen flex flex-col bg-[#f4f2ee] text-stone-900 overflow-x-clip">
       {/* Top Studio Header with Navigation Tabs */}
       <header className="sticky top-0 z-30 border-b border-stone-200 bg-white/95 backdrop-blur-xs">
@@ -407,6 +412,7 @@ export function App() {
         </div>
       </div>
     </div>
+    </LocalFontsProvider>
   );
 }
 

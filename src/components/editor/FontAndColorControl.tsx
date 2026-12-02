@@ -6,6 +6,12 @@ import {
 } from '../../config/fonts';
 import type { TextStrokeSettings, TextTheme } from '../../types/invitation';
 import { isGradientColor } from '../../utils/colorFill';
+import {
+  ensureLocalFontEmbedded,
+  extractLocalFontFamily,
+  toLocalFontId,
+} from '../../utils/localFonts';
+import { useLocalFonts } from '../../context/LocalFontsContext';
 import { ColorFillPicker } from './ColorFillPicker';
 
 interface FontAndColorControlProps {
@@ -45,11 +51,20 @@ export function FontAndColorControl({
   onChangeFontSize,
   onChangeTextStroke,
 }: FontAndColorControlProps) {
+  const { localFontFamilies } = useLocalFonts();
   const fallbackSolid = textTheme === 'dark' ? '#1c1917' : '#ffffff';
   const effectiveSize = fontSize ?? defaultFontSize;
 
   const clampSize = (next: number) =>
     Math.min(maxFontSize, Math.max(minFontSize, Math.round(next)));
+
+  const handleFontSelect = (nextFont: FontOptionId) => {
+    onChangeFont(nextFont);
+    const localFamily = extractLocalFontFamily(nextFont);
+    if (localFamily) {
+      void ensureLocalFontEmbedded(localFamily);
+    }
+  };
 
   return (
     <div className="space-y-2 rounded-lg border border-stone-200/70 bg-stone-50/70 px-2.5 py-2">
@@ -66,7 +81,7 @@ export function FontAndColorControl({
         <select
           id={`${id}-font`}
           value={font}
-          onChange={(e) => onChangeFont(e.target.value as FontOptionId)}
+          onChange={(e) => handleFontSelect(e.target.value as FontOptionId)}
           style={{ fontFamily: getFontStack(font) }}
           className="max-w-[205px] flex-1 rounded-md border border-stone-200 bg-white px-2 py-1 text-xs text-stone-800 focus:border-stone-900 focus:outline-none cursor-pointer"
         >
@@ -91,6 +106,15 @@ export function FontAndColorControl({
               </option>
             ))}
           </optgroup>
+          {localFontFamilies.length > 0 && (
+            <optgroup label={`Font trên máy (${localFontFamilies.length})`}>
+              {localFontFamilies.map((family) => (
+                <option key={family} value={toLocalFontId(family)}>
+                  {family}
+                </option>
+              ))}
+            </optgroup>
+          )}
         </select>
       </div>
 

@@ -48,6 +48,7 @@ import { CompanyLogoSelector } from './CompanyLogoSelector';
 import { FontAndColorControl } from './FontAndColorControl';
 import { BackgroundSection } from './BackgroundSection';
 import { ScheduleEditor } from './ScheduleEditor';
+import { useLocalFonts } from '../../context/LocalFontsContext';
 
 export type ExportTarget = 'full' | 'panelA' | 'panelB';
 
@@ -96,6 +97,14 @@ export function EditorPanel({
   exportSuccess,
   onExport,
 }: EditorPanelProps) {
+  const {
+    localFontFamilies,
+    isScanning: isScanningFonts,
+    scanError: fontScanError,
+    isSupported: isLocalFontSupported,
+    scanLocalFonts,
+  } = useLocalFonts();
+
   const dateTimeCheck = validateEventDateTime(state.eventDate, state.eventTime);
   const companyTypo = getCompanyNameTypography(FIXED_COMPANY_NAME);
   const attendeeTypo = getAttendeeNameTypography(state.attendeeName);
@@ -432,6 +441,46 @@ export function EditorPanel({
           <span className="text-[11px] text-stone-400">
             Theo đúng thứ tự trên thiệp
           </span>
+        </div>
+
+        {/* Local System Fonts Scanner Bar */}
+        <div className="rounded-xl border border-stone-200 bg-white px-3 py-2.5 space-y-1.5">
+          <div className="flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <p className="text-xs font-medium text-stone-800">
+                Font chữ đã cài trên máy
+              </p>
+              <p className="text-[11px] text-stone-500">
+                {localFontFamilies.length > 0
+                  ? `Đã nạp ${localFontFamilies.length} font từ máy vào danh sách chọn`
+                  : isLocalFontSupported
+                    ? 'Quét để dùng trực tiếp font đã cài trong Windows (Chrome/Edge)'
+                    : 'Chỉ hỗ trợ trên Chrome / Edge máy tính'}
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled={isScanningFonts || !isLocalFontSupported}
+              onClick={() => void scanLocalFonts()}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-stone-300 bg-stone-50 px-2.5 py-1.5 text-xs font-medium text-stone-800 transition hover:bg-stone-100 disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
+            >
+              {isScanningFonts ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Type className="h-3.5 w-3.5" />
+              )}
+              <span>
+                {isScanningFonts
+                  ? 'Đang quét...'
+                  : localFontFamilies.length > 0
+                    ? 'Quét lại'
+                    : 'Quét font máy'}
+              </span>
+            </button>
+          </div>
+          {fontScanError && (
+            <p className="text-[11px] text-red-600">{fontScanError}</p>
+          )}
         </div>
 
         {/* Swappable Header Order & Background Positioning Controls */}
