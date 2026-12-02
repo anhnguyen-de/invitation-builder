@@ -43,11 +43,11 @@ export function CompanyLogoSelector({
 
   return (
     <div className="space-y-3">
-      {/* Preset company logos (GTINX CTS) */}
+      {/* Preset company logos (GTINX ICT) */}
       <div className="space-y-1.5">
         <div className="flex items-center justify-between gap-2">
           <span className="text-[11px] font-semibold uppercase tracking-wide text-stone-500">
-            Logo có sẵn (GTINX CTS)
+            Logo có sẵn (GTINX ICT)
           </span>
           <span className="text-[11px] text-stone-400">
             Chọn nhanh theo nền thiệp
