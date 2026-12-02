@@ -35,6 +35,7 @@ export type MovableBlockKey =
   | 'companyLogo'
   | 'invitationLine'
   | 'attendeeName'
+  | 'attendLine'
   | 'programTitle'
   | 'dateTime'
   | 'venue'
@@ -50,24 +51,37 @@ export interface UploadedImage {
   height: number;
 }
 
+export type StrokeType = 'none' | 'solid' | 'gradient';
+
+export interface StrokeSettings {
+  type: StrokeType;
+  color: string; // hex or linear-gradient(...)
+  width: number; // 1 to 10 px
+  opacity: number; // 0 to 1
+  inset?: number; // px from panel edge
+}
+
 export interface BackgroundSettings {
   image: UploadedImage | null;
   fit: BackgroundFit;
   position: BackgroundPosition;
   opacity: number; // 0.1 to 1
+  bgFill: string; // '' (default neutral) or hex or linear-gradient(...)
+  stroke: StrokeSettings;
 }
 
-export type SurfaceBgType = 'none' | 'color';
-export type SurfaceOverlayType = 'none' | 'color' | 'image';
+export type SurfaceBgType = 'none' | 'color' | 'gradient';
+export type SurfaceOverlayType = 'none' | 'color' | 'gradient' | 'image';
 
 export interface ContentBlockSurface {
   bgType: SurfaceBgType;
-  bgColor: string;
+  bgColor: string; // hex or linear-gradient(...)
   bgOpacity: number; // 0 to 1
   overlayType: SurfaceOverlayType;
-  overlayColor: string;
+  overlayColor: string; // hex or linear-gradient(...)
   overlayImage: UploadedImage | null;
   overlayOpacity: number; // 0 to 1
+  stroke: StrokeSettings;
 }
 
 export interface ScheduleItem {
@@ -83,6 +97,7 @@ export interface VisibilityState {
   companyLogo: boolean;
   invitationLine: boolean;
   attendeeName: boolean;
+  attendLine: boolean;
   programTitle: boolean;
   dateTime: boolean;
   venue: boolean;
@@ -95,6 +110,7 @@ export interface FieldFonts {
   departmentName: FontOptionId;
   invitationLine: FontOptionId;
   attendeeName: FontOptionId;
+  attendLine: FontOptionId;
   programTitle: FontOptionId;
   dateTime: FontOptionId;
   venueName: FontOptionId;
@@ -110,6 +126,7 @@ export interface FieldColors {
   departmentName: string;
   invitationLine: string;
   attendeeName: string;
+  attendLine: string;
   programTitle: string;
   dateTime: string;
   venueName: string;
@@ -125,6 +142,7 @@ export interface FieldFontSizes {
   departmentName: number | null;
   invitationLine: number | null;
   attendeeName: number | null;
+  attendLine: number | null;
   programTitle: number | null;
   dateTime: number | null;
   venueName: number | null;
@@ -190,17 +208,36 @@ export const FIXED_COMPANY_NAME =
   'TỔNG CÔNG TY CÔNG NGHỆ CÔNG NGHIỆP TOÀN CẦU';
 export const FIXED_DEPARTMENT_NAME = 'Phòng Phát triển Dự án 2';
 export const FIXED_INVITATION_LINE = 'Trân trọng kính mời';
+export const FIXED_ATTEND_LINE = 'Tham dự';
 export const FIXED_SCHEDULE_HEADING = 'Nội dung chương trình';
 
 // Base logical dimensions for a single panel (A5-like portrait proportion)
 export const PANEL_WIDTH = 560;
 export const PANEL_HEIGHT = 792;
 
+export const INITIAL_CARD_STROKE: StrokeSettings = {
+  type: 'none',
+  color: '#d4af37',
+  width: 2,
+  opacity: 0.9,
+  inset: 16,
+};
+
+export const INITIAL_BLOCK_STROKE: StrokeSettings = {
+  type: 'none',
+  color: '#d4af37',
+  width: 2,
+  opacity: 0.9,
+  inset: 0,
+};
+
 export const INITIAL_BACKGROUND: BackgroundSettings = {
   image: null,
   fit: 'cover',
   position: 'center',
   opacity: 1,
+  bgFill: '',
+  stroke: { ...INITIAL_CARD_STROKE },
 };
 
 export const INITIAL_BLOCK_SURFACE: ContentBlockSurface = {
@@ -211,6 +248,7 @@ export const INITIAL_BLOCK_SURFACE: ContentBlockSurface = {
   overlayColor: '#000000',
   overlayImage: null,
   overlayOpacity: 0.25,
+  stroke: { ...INITIAL_BLOCK_STROKE },
 };
 
 export const DEFAULT_FIELD_FONTS: FieldFonts = {
@@ -219,6 +257,7 @@ export const DEFAULT_FIELD_FONTS: FieldFonts = {
   departmentName: 'mona-sans',
   invitationLine: 'be-vietnam-pro',
   attendeeName: 'source-serif-4',
+  attendLine: 'be-vietnam-pro',
   programTitle: 'source-serif-4',
   dateTime: 'be-vietnam-pro',
   venueName: 'be-vietnam-pro',
@@ -233,6 +272,7 @@ export const DEFAULT_FIELD_COLORS: FieldColors = {
   departmentName: '',
   invitationLine: '',
   attendeeName: '',
+  attendLine: '',
   programTitle: '',
   dateTime: '',
   venueName: '',
@@ -247,6 +287,7 @@ export const DEFAULT_FIELD_FONT_SIZES: FieldFontSizes = {
   departmentName: null,
   invitationLine: null,
   attendeeName: null,
+  attendLine: null,
   programTitle: null,
   dateTime: null,
   venueName: null,
@@ -262,6 +303,7 @@ export const DEFAULT_BLOCK_OFFSETS: BlockOffsets = {
   companyLogo: { x: 0, y: 0 },
   invitationLine: { x: 0, y: 0 },
   attendeeName: { x: 0, y: 0 },
+  attendLine: { x: 0, y: 0 },
   programTitle: { x: 0, y: 0 },
   dateTime: { x: 0, y: 0 },
   venue: { x: 0, y: 0 },
@@ -305,6 +347,7 @@ export const INITIAL_INVITATION_STATE: InvitationState = {
     companyLogo: { x: 0, y: 0 },
     invitationLine: { x: 0, y: 0 },
     attendeeName: { x: 0, y: 0 },
+    attendLine: { x: 0, y: 0 },
     programTitle: { x: 0, y: 0 },
     dateTime: { x: 0, y: 0 },
     venue: { x: 0, y: 0 },
@@ -317,6 +360,7 @@ export const INITIAL_INVITATION_STATE: InvitationState = {
     companyLogo: true,
     invitationLine: true,
     attendeeName: true,
+    attendLine: true,
     programTitle: true,
     dateTime: true,
     venue: true,

@@ -16,6 +16,8 @@ import {
 } from '../../config/sampleBackgrounds';
 import { ImageUploadControl } from './ImageUploadControl';
 import { BlockSurfaceControl } from './BlockSurfaceControl';
+import { ColorFillPicker } from './ColorFillPicker';
+import { StrokeControl } from './StrokeControl';
 
 interface BackgroundConfigCardProps {
   idPrefix: string;
@@ -240,6 +242,40 @@ function BackgroundConfigCard({
           </div>
         </div>
       )}
+
+      {/* Optional solid/gradient base color for main background */}
+      <div className="space-y-2 rounded-md border border-stone-100 bg-stone-50/70 p-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-[11px] font-medium text-stone-700">
+            Màu nền cơ bản (Đơn sắc / Gradient)
+          </span>
+          {settings.bgFill && (
+            <button
+              type="button"
+              onClick={() => onChange({ ...settings, bgFill: '' })}
+              className="inline-flex items-center gap-0.5 rounded border border-stone-200 bg-white px-1.5 py-0.5 text-[10px] font-medium text-stone-600 hover:bg-stone-100 cursor-pointer"
+            >
+              <RotateCcw className="h-2.5 w-2.5" />
+              Mặc định
+            </button>
+          )}
+        </div>
+        <ColorFillPicker
+          id={`${idPrefix}-base-fill`}
+          value={settings.bgFill}
+          fallbackSolid="#faf9f6"
+          onChange={(bgFill) => onChange({ ...settings, bgFill })}
+        />
+      </div>
+
+      {/* Main Background Stroke */}
+      <StrokeControl
+        idPrefix={`${idPrefix}-card-stroke`}
+        label="Viền thiệp (Stroke)"
+        stroke={settings.stroke}
+        showInset
+        onChange={(stroke) => onChange({ ...settings, stroke })}
+      />
     </div>
   );
 }

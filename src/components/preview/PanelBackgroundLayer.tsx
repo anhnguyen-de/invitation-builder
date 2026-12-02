@@ -3,6 +3,8 @@ import type {
   BackgroundSettings,
   TextTheme,
 } from '../../types/invitation';
+import { getFillStyle } from '../../utils/colorFill';
+import { StrokeFrameSvg } from './StrokeFrameSvg';
 
 interface PanelBackgroundLayerProps {
   settings: BackgroundSettings;
@@ -30,13 +32,15 @@ export function PanelBackgroundLayer({
   const posClass = OBJECT_POSITION_CLASS[settings.position];
   const imgOpacity = settings.opacity ?? 1;
 
+  const baseFillStyle = settings.bgFill
+    ? getFillStyle(settings.bgFill, 1)
+    : { backgroundColor: '#faf9f6' };
+
   return (
     <div
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 overflow-hidden"
-      style={{
-        backgroundColor: '#faf9f6',
-      }}
+      style={baseFillStyle}
     >
       {settings.image &&
         (spreadHalf ? (
@@ -74,6 +78,8 @@ export function PanelBackgroundLayer({
           }}
         />
       )}
+
+      {settings.stroke && <StrokeFrameSvg stroke={settings.stroke} radius={0} />}
     </div>
   );
 }

@@ -133,6 +133,7 @@ export function App() {
         companyLogo: { ...DEFAULT_BLOCK_OFFSETS.companyLogo },
         invitationLine: { ...DEFAULT_BLOCK_OFFSETS.invitationLine },
         attendeeName: { ...DEFAULT_BLOCK_OFFSETS.attendeeName },
+        attendLine: { ...DEFAULT_BLOCK_OFFSETS.attendLine },
         programTitle: { ...DEFAULT_BLOCK_OFFSETS.programTitle },
         dateTime: { ...DEFAULT_BLOCK_OFFSETS.dateTime },
         venue: { ...DEFAULT_BLOCK_OFFSETS.venue },

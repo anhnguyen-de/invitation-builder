@@ -27,6 +27,7 @@ import type {
   VisibilityState,
 } from '../../types/invitation';
 import {
+  FIXED_ATTEND_LINE,
   FIXED_COMPANY_NAME,
   FIXED_DEPARTMENT_NAME,
   FIXED_INVITATION_LINE,
@@ -550,10 +551,36 @@ export function EditorPanel({
             )}
           </VisibilityFieldCard>
 
-          {/* 7. Program / Event Title (Text or Image Mode) */}
+          {/* 7. Fixed Attend Line ("Tham dự") */}
+          <VisibilityFieldCard
+            id="field-attend-line"
+            orderNumber={7}
+            label={FIXED_ATTEND_LINE}
+            description="Dòng dẫn cố định giữa tên khách mời và tên chương trình"
+            visible={state.visibility.attendLine}
+            onToggleVisibility={(v) => onChangeVisibility('attendLine', v)}
+          >
+            <FontAndColorControl
+              id="attend-line"
+              font={state.fonts.attendLine}
+              color={state.colors.attendLine}
+              fontSize={state.fontSizes.attendLine}
+              defaultFontSize={
+                state.fonts.attendLine === 'svn-ameyallinda' ? 24 : 15
+              }
+              minFontSize={11}
+              maxFontSize={36}
+              textTheme={state.textTheme}
+              onChangeFont={(font) => onChangeFont('attendLine', font)}
+              onChangeColor={(color) => onChangeColor('attendLine', color)}
+              onChangeFontSize={(size) => onChangeFontSize('attendLine', size)}
+            />
+          </VisibilityFieldCard>
+
+          {/* 8. Program / Event Title (Text or Image Mode) */}
           <VisibilityFieldCard
             id="field-program-title"
-            orderNumber={7}
+            orderNumber={8}
             label="Tên chương trình"
             visible={state.visibility.programTitle}
             onToggleVisibility={(v) => onChangeVisibility('programTitle', v)}
@@ -647,10 +674,10 @@ export function EditorPanel({
             </div>
           </VisibilityFieldCard>
 
-          {/* 8. Event Date and Time */}
+          {/* 9. Event Date and Time */}
           <VisibilityFieldCard
             id="field-event-date"
-            orderNumber={8}
+            orderNumber={9}
             label="Thời gian"
             visible={state.visibility.dateTime}
             onToggleVisibility={(v) => onChangeVisibility('dateTime', v)}
@@ -725,10 +752,10 @@ export function EditorPanel({
             </div>
           </VisibilityFieldCard>
 
-          {/* 9. Venue Block (Two lines: Name + Address) */}
+          {/* 10. Venue Block (Two lines: Name + Address) */}
           <VisibilityFieldCard
             id="field-venue-name"
-            orderNumber={9}
+            orderNumber={10}
             label="Địa điểm"
             visible={state.visibility.venue}
             onToggleVisibility={(v) => onChangeVisibility('venue', v)}

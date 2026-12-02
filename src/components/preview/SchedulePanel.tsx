@@ -11,6 +11,7 @@ import {
   PANEL_WIDTH,
 } from '../../types/invitation';
 import { getFontStack } from '../../config/fonts';
+import { getTextColorStyle } from '../../utils/colorFill';
 import { PanelBackgroundLayer } from './PanelBackgroundLayer';
 import { DraggableLayer } from './DraggableLayer';
 import {
@@ -140,7 +141,7 @@ export function SchedulePanel({
                     fontFamily: getFontStack(state.fonts.scheduleHeading),
                     fontSize: `${state.fontSizes.scheduleHeading ?? 24}px`,
                     lineHeight: 1.25,
-                    color: state.colors.scheduleHeading || undefined,
+                    ...getTextColorStyle(state.colors.scheduleHeading),
                   }}
                 >
                   {FIXED_SCHEDULE_HEADING}
@@ -152,7 +153,6 @@ export function SchedulePanel({
                 className={`relative z-10 ${isDense ? 'mt-4 divide-y' : 'mt-6 divide-y'}`}
                 style={{
                   fontFamily: getFontStack(state.fonts.scheduleBody),
-                  color: state.colors.scheduleBody || undefined,
                 }}
               >
               {rowsToRender.length === 0 ? (
@@ -182,7 +182,7 @@ export function SchedulePanel({
                         }`}
                         style={{
                           fontSize: `${rowSize}px`,
-                          color: state.colors.scheduleBody || undefined,
+                          ...getTextColorStyle(state.colors.scheduleBody),
                         }}
                       >
                         {timeText || (isPreview ? '--:--' : '')}
@@ -193,7 +193,7 @@ export function SchedulePanel({
                         }`}
                         style={{
                           fontSize: `${rowSize}px`,
-                          color: state.colors.scheduleBody || undefined,
+                          ...getTextColorStyle(state.colors.scheduleBody),
                         }}
                       >
                         {activityText ||

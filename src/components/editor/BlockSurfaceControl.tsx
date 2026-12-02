@@ -4,7 +4,14 @@ import type {
   SurfaceBgType,
   SurfaceOverlayType,
 } from '../../types/invitation';
+import {
+  buildGradientColor,
+  DEFAULT_GRADIENT,
+  isGradientColor,
+} from '../../utils/colorFill';
+import { ColorFillPicker } from './ColorFillPicker';
 import { ImageUploadControl } from './ImageUploadControl';
+import { StrokeControl } from './StrokeControl';
 
 interface BlockSurfaceControlProps {
   idPrefix: string;
@@ -12,15 +19,6 @@ interface BlockSurfaceControlProps {
   surface: ContentBlockSurface;
   onChange: (next: ContentBlockSurface) => void;
 }
-
-const SURFACE_SWATCHES = [
-  { hex: '#ffffff', name: 'Trắng' },
-  { hex: '#faf9f6', name: 'Kem nhạt' },
-  { hex: '#0b2e1e', name: 'Xanh đậm' },
-  { hex: '#1c1917', name: 'Đen than' },
-  { hex: '#1e3a5f', name: 'Xanh navy' },
-  { hex: '#d4af37', name: 'Vàng kim' },
-] as const;
 
 export function BlockSurfaceControl({
   idPrefix,
@@ -31,6 +29,50 @@ export function BlockSurfaceControl({
   const bgOpacityPct = Math.round(surface.bgOpacity * 100);
   const overlayOpacityPct = Math.round(surface.overlayOpacity * 100);
 
+  const handleBgTypeChange = (bgType: SurfaceBgType) => {
+    if (bgType === 'none') {
+      onChange({ ...surface, bgType: 'none' });
+    } else if (bgType === 'color') {
+      onChange({
+        ...surface,
+        bgType: 'color',
+        bgColor: isGradientColor(surface.bgColor)
+          ? '#ffffff'
+          : surface.bgColor || '#ffffff',
+      });
+    } else {
+      onChange({
+        ...surface,
+        bgType: 'gradient',
+        bgColor: isGradientColor(surface.bgColor)
+          ? surface.bgColor
+          : buildGradientColor(DEFAULT_GRADIENT),
+      });
+    }
+  };
+
+  const handleOverlayTypeChange = (overlayType: SurfaceOverlayType) => {
+    if (overlayType === 'none' || overlayType === 'image') {
+      onChange({ ...surface, overlayType });
+    } else if (overlayType === 'color') {
+      onChange({
+        ...surface,
+        overlayType: 'color',
+        overlayColor: isGradientColor(surface.overlayColor)
+          ? '#000000'
+          : surface.overlayColor || '#000000',
+      });
+    } else {
+      onChange({
+        ...surface,
+        overlayType: 'gradient',
+        overlayColor: isGradientColor(surface.overlayColor)
+          ? surface.overlayColor
+          : buildGradientColor(DEFAULT_GRADIENT),
+      });
+    }
+  };
+
   return (
     <div className="space-y-3 rounded-lg border border-stone-200 bg-white p-3">
       <div className="flex items-center gap-1.5">
@@ -38,9 +80,9 @@ export function BlockSurfaceControl({
         <p className="text-xs font-semibold text-stone-800">{title}</p>
       </div>
 
-      {/* 1. Block Background */}
+      {/* 1. Block Background (None / Solid / Gradient) */}
       <div className="space-y-2 rounded-md border border-stone-100 bg-stone-50/70 p-2.5">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-[11px] font-medium text-stone-700">
             Nền khối
           </span>
@@ -48,13 +90,14 @@ export function BlockSurfaceControl({
             {(
               [
                 { value: 'none', label: 'Không màu' },
-                { value: 'color', label: 'Trơn có màu' },
+                { value: 'color', label: 'Đơn sắc' },
+                { value: 'gradient', label: 'Gradient' },
               ] as { value: SurfaceBgType; label: string }[]
             ).map((opt) => (
               <button
                 key={opt.value}
                 type="button"
-                onClick={() => onChange({ ...surface, bgType: opt.value })}
+                onClick={() => handleBgTypeChange(opt.value)}
                 className={`rounded px-2 py-0.5 text-[11px] font-medium transition cursor-pointer ${
                   surface.bgType === opt.value
                     ? 'bg-stone-900 text-white'
@@ -67,38 +110,20 @@ export function BlockSurfaceControl({
           </div>
         </div>
 
-        {surface.bgType === 'color' && (
+        {surface.bgType !== 'none' && (
           <div className="space-y-2 pt-1">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5">
-                {SURFACE_SWATCHES.map((s) => (
-                  <button
-                    key={s.hex}
-                    type="button"
-                    title={s.name}
-                    onClick={() => onChange({ ...surface, bgColor: s.hex })}
-                    className={`h-4 w-4 rounded-full border transition cursor-pointer ${
-                      surface.bgColor.toLowerCase() === s.hex.toLowerCase()
-                        ? 'scale-110 border-stone-900 ring-2 ring-stone-900/25'
-                        : 'border-stone-300 hover:scale-110'
-                    }`}
-                    style={{ backgroundColor: s.hex }}
-                  />
-                ))}
-              </div>
-              <label className="inline-flex h-6 w-7 cursor-pointer items-center justify-center overflow-hidden rounded border border-stone-300 bg-white">
-                <input
-                  id={`${idPrefix}-bg-color`}
-                  type="color"
-                  value={surface.bgColor}
-                  onChange={(e) =>
-                    onChange({ ...surface, bgColor: e.target.value })
-                  }
-                  aria-label={`Chọn màu nền cho ${title}`}
-                  className="h-8 w-8 cursor-pointer border-0 bg-transparent p-0"
-                />
-              </label>
-            </div>
+            <ColorFillPicker
+              id={`${idPrefix}-bg`}
+              value={surface.bgColor}
+              fallbackSolid="#ffffff"
+              onChange={(bgColor) =>
+                onChange({
+                  ...surface,
+                  bgType: isGradientColor(bgColor) ? 'gradient' : 'color',
+                  bgColor,
+                })
+              }
+            />
 
             <div className="space-y-1">
               <div className="flex items-center justify-between text-[11px] text-stone-600">
@@ -129,7 +154,7 @@ export function BlockSurfaceControl({
         )}
       </div>
 
-      {/* 2. Block Overlay */}
+      {/* 2. Block Overlay (None / Solid / Gradient / Image) */}
       <div className="space-y-2 rounded-md border border-stone-100 bg-stone-50/70 p-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-[11px] font-medium text-stone-700">
@@ -139,14 +164,15 @@ export function BlockSurfaceControl({
             {(
               [
                 { value: 'none', label: 'Không màu' },
-                { value: 'color', label: 'Trơn có màu' },
-                { value: 'image', label: 'Hình ảnh' },
+                { value: 'color', label: 'Đơn sắc' },
+                { value: 'gradient', label: 'Gradient' },
+                { value: 'image', label: 'Ảnh' },
               ] as { value: SurfaceOverlayType; label: string }[]
             ).map((opt) => (
               <button
                 key={opt.value}
                 type="button"
-                onClick={() => onChange({ ...surface, overlayType: opt.value })}
+                onClick={() => handleOverlayTypeChange(opt.value)}
                 className={`rounded px-2 py-0.5 text-[11px] font-medium transition cursor-pointer ${
                   surface.overlayType === opt.value
                     ? 'bg-stone-900 text-white'
@@ -159,40 +185,23 @@ export function BlockSurfaceControl({
           </div>
         </div>
 
-        {surface.overlayType === 'color' && (
-          <div className="space-y-2 pt-1">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5">
-                {SURFACE_SWATCHES.map((s) => (
-                  <button
-                    key={s.hex}
-                    type="button"
-                    title={s.name}
-                    onClick={() =>
-                      onChange({ ...surface, overlayColor: s.hex })
-                    }
-                    className={`h-4 w-4 rounded-full border transition cursor-pointer ${
-                      surface.overlayColor.toLowerCase() === s.hex.toLowerCase()
-                        ? 'scale-110 border-stone-900 ring-2 ring-stone-900/25'
-                        : 'border-stone-300 hover:scale-110'
-                    }`}
-                    style={{ backgroundColor: s.hex }}
-                  />
-                ))}
-              </div>
-              <label className="inline-flex h-6 w-7 cursor-pointer items-center justify-center overflow-hidden rounded border border-stone-300 bg-white">
-                <input
-                  id={`${idPrefix}-overlay-color`}
-                  type="color"
-                  value={surface.overlayColor}
-                  onChange={(e) =>
-                    onChange({ ...surface, overlayColor: e.target.value })
-                  }
-                  aria-label={`Chọn màu lớp phủ cho ${title}`}
-                  className="h-8 w-8 cursor-pointer border-0 bg-transparent p-0"
-                />
-              </label>
-            </div>
+        {(surface.overlayType === 'color' ||
+          surface.overlayType === 'gradient') && (
+          <div className="pt-1">
+            <ColorFillPicker
+              id={`${idPrefix}-overlay`}
+              value={surface.overlayColor}
+              fallbackSolid="#000000"
+              onChange={(overlayColor) =>
+                onChange({
+                  ...surface,
+                  overlayType: isGradientColor(overlayColor)
+                    ? 'gradient'
+                    : 'color',
+                  overlayColor,
+                })
+              }
+            />
           </div>
         )}
 
@@ -239,6 +248,14 @@ export function BlockSurfaceControl({
           </div>
         )}
       </div>
+
+      {/* 3. Block Stroke (None / Solid / Gradient) */}
+      <StrokeControl
+        idPrefix={`${idPrefix}-stroke`}
+        label="Viền khối (Stroke)"
+        stroke={surface.stroke}
+        onChange={(stroke) => onChange({ ...surface, stroke })}
+      />
     </div>
   );
 }

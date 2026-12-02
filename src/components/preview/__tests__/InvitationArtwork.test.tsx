@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import {
+  FIXED_ATTEND_LINE,
   FIXED_COMPANY_NAME,
   FIXED_DEPARTMENT_NAME,
   FIXED_INVITATION_LINE,
@@ -73,6 +74,7 @@ describe('InvitationArtwork rendering and export parity', () => {
       textFirstHtml.indexOf('data:image/png;base64,iVBORw0KGgo='),
       textFirstHtml.indexOf(FIXED_INVITATION_LINE),
       textFirstHtml.indexOf('Ông Nguyễn Hoàng Anh Quân'),
+      textFirstHtml.indexOf(FIXED_ATTEND_LINE),
       textFirstHtml.indexOf('Hội nghị Tri ân Khách hàng 2026'),
       textFirstHtml.indexOf('Thứ Sáu | 18:30 | 25/12/2026'),
       textFirstHtml.indexOf('Trung tâm Hội nghị Gem Center'),
@@ -108,6 +110,7 @@ describe('InvitationArtwork rendering and export parity', () => {
         companyLogo: false,
         invitationLine: false,
         attendeeName: true,
+        attendLine: false,
         programTitle: true,
         dateTime: false,
         venue: false,

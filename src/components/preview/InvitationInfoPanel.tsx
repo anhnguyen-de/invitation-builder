@@ -5,6 +5,7 @@ import type {
   MovableBlockKey,
 } from '../../types/invitation';
 import {
+  FIXED_ATTEND_LINE,
   FIXED_COMPANY_NAME,
   FIXED_DEPARTMENT_NAME,
   FIXED_INVITATION_LINE,
@@ -13,6 +14,7 @@ import {
   PANEL_WIDTH,
 } from '../../types/invitation';
 import { getFontStack } from '../../config/fonts';
+import { getTextColorStyle } from '../../utils/colorFill';
 import { formatEventDateTime } from '../../utils/dateTime';
 import {
   getAttendeeNameTypography,
@@ -86,6 +88,9 @@ export function InvitationInfoPanel({
     state.fontSizes.invitationLine ??
     (state.fonts.invitationLine === 'svn-ameyallinda' ? 24 : 15);
   const attendeeSize = state.fontSizes.attendeeName ?? attendeeTypo.fontSizePx;
+  const attendLineSize =
+    state.fontSizes.attendLine ??
+    (state.fonts.attendLine === 'svn-ameyallinda' ? 24 : 15);
   const programTitleSize = state.fontSizes.programTitle ?? titleTypo.fontSizePx;
   const dateTimeSize = state.fontSizes.dateTime ?? 15;
   const venueNameSize = state.fontSizes.venueName ?? 15;
@@ -120,7 +125,7 @@ export function InvitationInfoPanel({
               fontFamily: getFontStack(state.fonts.ministryName),
               fontSize: `${ministrySize}px`,
               lineHeight: 1.3,
-              color: state.colors.ministryName || undefined,
+              ...getTextColorStyle(state.colors.ministryName),
             }}
           >
             {FIXED_MINISTRY_NAME}
@@ -143,7 +148,7 @@ export function InvitationInfoPanel({
               fontFamily: getFontStack(state.fonts.companyName),
               fontSize: `${companySize}px`,
               lineHeight: companyTypo.lineHeight,
-              color: state.colors.companyName || undefined,
+              ...getTextColorStyle(state.colors.companyName),
             }}
           >
             {companyName}
@@ -166,7 +171,7 @@ export function InvitationInfoPanel({
               fontFamily: getFontStack(state.fonts.departmentName),
               fontSize: `${departmentSize}px`,
               lineHeight: 1.35,
-              color: state.colors.departmentName || undefined,
+              ...getTextColorStyle(state.colors.departmentName),
             }}
           >
             {FIXED_DEPARTMENT_NAME}
@@ -293,7 +298,7 @@ export function InvitationInfoPanel({
                   fontFamily: getFontStack(state.fonts.invitationLine),
                   fontSize: `${invitationLineSize}px`,
                   lineHeight: 1.35,
-                  color: state.colors.invitationLine || undefined,
+                  ...getTextColorStyle(state.colors.invitationLine),
                 }}
               >
                 {FIXED_INVITATION_LINE}
@@ -318,7 +323,7 @@ export function InvitationInfoPanel({
                     fontFamily: getFontStack(state.fonts.attendeeName),
                     fontSize: `${attendeeSize}px`,
                     lineHeight: attendeeTypo.lineHeight,
-                    color: state.colors.attendeeName || undefined,
+                    ...getTextColorStyle(state.colors.attendeeName),
                   }}
                 >
                   {attendeeName}
@@ -343,8 +348,32 @@ export function InvitationInfoPanel({
               )
             ))}
 
+          {/* Fixed Attend Line ("Tham dự") between Attendee Name and Program Title */}
+          {state.visibility.attendLine && (
+            <DraggableLayer
+              offset={state.offsets.attendLine}
+              mode={mode}
+              previewScale={previewScale}
+              label={FIXED_ATTEND_LINE}
+              onChangeOffset={bindDrag('attendLine')}
+            >
+              <p
+                className={`font-medium tracking-[0.06em] ${mutedText}`}
+                style={{
+                  fontFamily: getFontStack(state.fonts.attendLine),
+                  fontSize: `${attendLineSize}px`,
+                  lineHeight: 1.35,
+                  ...getTextColorStyle(state.colors.attendLine),
+                }}
+              >
+                {FIXED_ATTEND_LINE}
+              </p>
+            </DraggableLayer>
+          )}
+
           {/* Subtle divider when center elements and title are both shown */}
           {state.visibility.programTitle &&
+            !state.visibility.attendLine &&
             (state.visibility.invitationLine || state.visibility.attendeeName) && (
               <div className={`my-1 w-16 border-t ${dividerColor}`} />
             )}
@@ -367,7 +396,7 @@ export function InvitationInfoPanel({
                       fontFamily: getFontStack(state.fonts.programTitle),
                       fontSize: `${programTitleSize}px`,
                       lineHeight: titleTypo.lineHeight,
-                      color: state.colors.programTitle || undefined,
+                      ...getTextColorStyle(state.colors.programTitle),
                     }}
                   >
                     {programTitleText}
@@ -427,7 +456,7 @@ export function InvitationInfoPanel({
                       fontFamily: getFontStack(state.fonts.dateTime),
                       fontSize: `${dateTimeSize}px`,
                       lineHeight: 1.4,
-                      color: state.colors.dateTime || undefined,
+                      ...getTextColorStyle(state.colors.dateTime),
                     }}
                   >
                     {formattedDateTime}
@@ -470,7 +499,7 @@ export function InvitationInfoPanel({
                         style={{
                           fontFamily: getFontStack(state.fonts.venueName),
                           fontSize: `${venueNameSize}px`,
-                          color: state.colors.venueName || undefined,
+                          ...getTextColorStyle(state.colors.venueName),
                         }}
                       >
                         {venueName}
@@ -482,7 +511,7 @@ export function InvitationInfoPanel({
                         style={{
                           fontFamily: getFontStack(state.fonts.venueAddress),
                           fontSize: `${venueAddressSize}px`,
-                          color: state.colors.venueAddress || undefined,
+                          ...getTextColorStyle(state.colors.venueAddress),
                         }}
                       >
                         {venueAddress}
