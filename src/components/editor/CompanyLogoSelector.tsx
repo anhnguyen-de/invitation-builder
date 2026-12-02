@@ -43,18 +43,18 @@ export function CompanyLogoSelector({
 
   return (
     <div className="space-y-3">
-      {/* Preset company logos (GTINX) */}
+      {/* Preset company logos (GTINX CTS) */}
       <div className="space-y-1.5">
         <div className="flex items-center justify-between gap-2">
           <span className="text-[11px] font-semibold uppercase tracking-wide text-stone-500">
-            Logo có sẵn (GTINX)
+            Logo có sẵn (GTINX CTS)
           </span>
           <span className="text-[11px] text-stone-400">
             Chọn nhanh theo nền thiệp
           </span>
         </div>
 
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
           {COMPANY_LOGO_PRESETS.map((preset) => {
             const isSelected = image?.fileName === preset.fileName;
             const isLoading = loadingPresetId === preset.id;
