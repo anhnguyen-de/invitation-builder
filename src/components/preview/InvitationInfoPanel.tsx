@@ -1,0 +1,293 @@
+import type { BackgroundSettings, InvitationState } from '../../types/invitation';
+import {
+  FIXED_INVITATION_LINE,
+  PANEL_HEIGHT,
+  PANEL_WIDTH,
+} from '../../types/invitation';
+import { getFontStack } from '../../config/fonts';
+import { formatEventDateTime } from '../../utils/dateTime';
+import {
+  getAttendeeNameTypography,
+  getCompanyNameTypography,
+  getProgramTitleTypography,
+} from '../../utils/typography';
+import { PanelBackgroundLayer } from './PanelBackgroundLayer';
+
+interface InvitationInfoPanelProps {
+  state: InvitationState;
+  background: BackgroundSettings;
+  mode: 'preview' | 'export';
+}
+
+export function InvitationInfoPanel({
+  state,
+  background,
+  mode,
+}: InvitationInfoPanelProps) {
+  const isPreview = mode === 'preview';
+  const isDarkText = state.textTheme === 'dark';
+
+  const primaryText = isDarkText ? 'text-stone-900' : 'text-white';
+  const secondaryText = isDarkText ? 'text-stone-700' : 'text-stone-200';
+  const mutedText = isDarkText ? 'text-stone-600' : 'text-stone-300';
+  const dividerColor = isDarkText ? 'border-stone-900/20' : 'border-white/25';
+  const placeholderClass = isDarkText
+    ? 'border-stone-400/60 text-stone-400 bg-stone-900/[0.03]'
+    : 'border-white/40 text-white/60 bg-white/10';
+
+  const companyName = state.companyName.trim();
+  const attendeeName = state.attendeeName.trim();
+  const programTitleText = state.programTitleText.trim();
+  const formattedDateTime = formatEventDateTime(state.eventDate, state.eventTime);
+  const venueName = state.venueName.trim();
+  const venueAddress = state.venueAddress.trim();
+
+  const companyTypo = getCompanyNameTypography(companyName);
+  const attendeeTypo = getAttendeeNameTypography(attendeeName);
+  const titleTypo = getProgramTitleTypography(programTitleText);
+
+  const hasVenueContent = venueName.length > 0 || venueAddress.length > 0;
+
+  return (
+    <div
+      className="relative shrink-0 overflow-hidden invitation-font-sans"
+      style={{ width: PANEL_WIDTH, height: PANEL_HEIGHT }}
+    >
+      <PanelBackgroundLayer
+        settings={background}
+        textTheme={state.textTheme}
+        overlayOpacity={state.overlayOpacity}
+      />
+
+      {/* Content layer strictly in exact required order 1 -> 8 */}
+      <div className="relative z-10 flex h-full w-full flex-col items-center justify-between px-11 py-12 text-center">
+        {/* Top group: 1. Company name, 2. Company logo */}
+        <div className="flex w-full flex-col items-center gap-3.5">
+          {/* 1. Company Name */}
+          {state.visibility.companyName &&
+            (companyName ? (
+              <p
+                className={`w-full max-w-[440px] font-semibold uppercase tracking-[0.14em] break-words text-balance ${secondaryText}`}
+                style={{
+                  fontFamily: getFontStack(state.fonts.companyName),
+                  fontSize: `${companyTypo.fontSizePx}px`,
+                  lineHeight: companyTypo.lineHeight,
+                  color: state.colors.companyName || undefined,
+                }}
+              >
+                {companyName}
+              </p>
+            ) : (
+              isPreview && (
+                <div
+                  className={`rounded border border-dashed px-3 py-1 text-xs tracking-wider uppercase ${placeholderClass}`}
+                  style={{ fontFamily: getFontStack(state.fonts.companyName) }}
+                >
+                  Tên công ty
+                </div>
+              )
+            ))}
+
+          {/* 2. Company Logo */}
+          {state.visibility.companyLogo &&
+            (state.companyLogo ? (
+              <div
+                className="flex w-full items-center justify-center"
+                style={{
+                  height: `${state.companyLogoHeight}px`,
+                  maxWidth: `${Math.min(440, Math.round(state.companyLogoHeight * 3.4))}px`,
+                }}
+              >
+                <img
+                  src={state.companyLogo.dataUrl}
+                  alt={companyName || 'Logo công ty'}
+                  className="max-h-full max-w-full object-contain"
+                />
+              </div>
+            ) : (
+              isPreview && (
+                <div
+                  className={`flex h-14 w-36 items-center justify-center rounded border border-dashed text-xs ${placeholderClass}`}
+                >
+                  Logo công ty
+                </div>
+              )
+            ))}
+        </div>
+
+        {/* Center focal group: 3. Fixed line, 4. Attendee name, 5. Program title */}
+        <div className="flex w-full flex-col items-center gap-4 my-auto py-4">
+          {/* 3. Fixed Invitation Line */}
+          {state.visibility.invitationLine && (
+            <p
+              className={`font-medium tracking-[0.06em] ${mutedText}`}
+              style={{
+                fontFamily: getFontStack(state.fonts.invitationLine),
+                fontSize:
+                  state.fonts.invitationLine === 'svn-ameyallinda'
+                    ? '24px'
+                    : '15px',
+                color: state.colors.invitationLine || undefined,
+              }}
+            >
+              {FIXED_INVITATION_LINE}
+            </p>
+          )}
+
+          {/* 4. Attendee Name (responsive typography) */}
+          {state.visibility.attendeeName &&
+            (attendeeName ? (
+              <h2
+                className={`w-full max-w-[460px] font-semibold break-words text-balance ${primaryText}`}
+                style={{
+                  fontFamily: getFontStack(state.fonts.attendeeName),
+                  fontSize: `${attendeeTypo.fontSizePx}px`,
+                  lineHeight: attendeeTypo.lineHeight,
+                  color: state.colors.attendeeName || undefined,
+                }}
+              >
+                {attendeeName}
+              </h2>
+            ) : (
+              isPreview && (
+                <div
+                  className={`rounded border border-dashed px-4 py-2 text-base ${placeholderClass}`}
+                  style={{ fontFamily: getFontStack(state.fonts.attendeeName) }}
+                >
+                  Tên người tham dự
+                </div>
+              )
+            ))}
+
+          {/* Subtle divider when center elements and title are both shown */}
+          {state.visibility.programTitle &&
+            (state.visibility.invitationLine || state.visibility.attendeeName) && (
+              <div className={`my-1 w-16 border-t ${dividerColor}`} />
+            )}
+
+          {/* 5. Program / Event Title (Text or Image mode) */}
+          {state.visibility.programTitle && (
+            <div className="flex w-full max-w-[468px] flex-col items-center justify-center">
+              {state.titleMode === 'text' ? (
+                programTitleText ? (
+                  <h1
+                    className={`w-full font-bold tracking-tight break-words text-balance ${primaryText}`}
+                    style={{
+                      fontFamily: getFontStack(state.fonts.programTitle),
+                      fontSize: `${titleTypo.fontSizePx}px`,
+                      lineHeight: titleTypo.lineHeight,
+                      color: state.colors.programTitle || undefined,
+                    }}
+                  >
+                    {programTitleText}
+                  </h1>
+                ) : (
+                  isPreview && (
+                    <div
+                      className={`rounded border border-dashed px-5 py-3 text-lg font-semibold ${placeholderClass}`}
+                      style={{
+                        fontFamily: getFontStack(state.fonts.programTitle),
+                      }}
+                    >
+                      Tên chương trình
+                    </div>
+                  )
+                )
+              ) : state.programTitleImage ? (
+                <div className="flex max-h-[168px] w-full items-center justify-center">
+                  <img
+                    src={state.programTitleImage.dataUrl}
+                    alt="Tiêu đề chương trình"
+                    className="max-h-[168px] max-w-full object-contain"
+                  />
+                </div>
+              ) : (
+                isPreview && (
+                  <div
+                    className={`flex h-24 w-64 items-center justify-center rounded border border-dashed text-xs ${placeholderClass}`}
+                  >
+                    Ảnh tiêu đề chương trình
+                  </div>
+                )
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Bottom logistics group: 6. Date & Time, 7. Venue Name, 8. Venue Address */}
+        <div className="flex w-full max-w-[460px] flex-col items-center gap-3">
+          {/* 6. Event Date and Time */}
+          {state.visibility.dateTime &&
+            (formattedDateTime ? (
+              <div
+                className={`w-full border-y py-2.5 text-[15px] font-semibold tracking-[0.04em] tabular-nums ${dividerColor} ${primaryText}`}
+                style={{
+                  fontFamily: getFontStack(state.fonts.dateTime),
+                  color: state.colors.dateTime || undefined,
+                }}
+              >
+                {formattedDateTime}
+              </div>
+            ) : (
+              isPreview && (
+                <div
+                  className={`rounded border border-dashed px-3.5 py-1.5 text-xs ${placeholderClass}`}
+                  style={{ fontFamily: getFontStack(state.fonts.dateTime) }}
+                >
+                  Thứ | Giờ:phút | Ngày/Tháng/Năm
+                </div>
+              )
+            ))}
+
+          {/* 7 & 8. Venue Name + Venue Address */}
+          {state.visibility.venue &&
+            (hasVenueContent ? (
+              <div className="w-full space-y-1">
+                {venueName && (
+                  <p
+                    className={`text-[15px] font-semibold leading-snug break-words text-balance ${primaryText}`}
+                    style={{
+                      fontFamily: getFontStack(state.fonts.venueName),
+                      color: state.colors.venueName || undefined,
+                    }}
+                  >
+                    {venueName}
+                  </p>
+                )}
+                {venueAddress && (
+                  <p
+                    className={`text-[13px] leading-relaxed break-words text-balance ${secondaryText}`}
+                    style={{
+                      fontFamily: getFontStack(state.fonts.venueAddress),
+                      color: state.colors.venueAddress || undefined,
+                    }}
+                  >
+                    {venueAddress}
+                  </p>
+                )}
+              </div>
+            ) : (
+              isPreview && (
+                <div className="flex flex-col items-center gap-1.5">
+                  <div
+                    className={`rounded border border-dashed px-3 py-1 text-xs font-medium ${placeholderClass}`}
+                    style={{ fontFamily: getFontStack(state.fonts.venueName) }}
+                  >
+                    Tên địa điểm
+                  </div>
+                  <div
+                    className={`rounded border border-dashed px-3 py-0.5 text-[11px] ${placeholderClass}`}
+                    style={{
+                      fontFamily: getFontStack(state.fonts.venueAddress),
+                    }}
+                  >
+                    Địa chỉ
+                  </div>
+                </div>
+              )
+            ))}
+        </div>
+      </div>
+    </div>
+  );
+}

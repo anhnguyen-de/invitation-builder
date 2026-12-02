@@ -1,0 +1,170 @@
+import { useEffect, useRef } from 'react';
+import type { BackgroundSettings, InvitationState } from '../../types/invitation';
+import {
+  FIXED_SCHEDULE_HEADING,
+  PANEL_HEIGHT,
+  PANEL_WIDTH,
+} from '../../types/invitation';
+import { getFontStack } from '../../config/fonts';
+import { PanelBackgroundLayer } from './PanelBackgroundLayer';
+
+interface SchedulePanelProps {
+  state: InvitationState;
+  background: BackgroundSettings;
+  mode: 'preview' | 'export';
+  onOverflowChange?: (isOverflowing: boolean) => void;
+}
+
+export function SchedulePanel({
+  state,
+  background,
+  mode,
+  onOverflowChange,
+}: SchedulePanelProps) {
+  const isPreview = mode === 'preview';
+  const isDarkText = state.textTheme === 'dark';
+
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const contentRef = useRef<HTMLDivElement | null>(null);
+
+  const primaryText = isDarkText ? 'text-stone-900' : 'text-white';
+  const secondaryText = isDarkText ? 'text-stone-700' : 'text-stone-200';
+  const dividerColor = isDarkText ? 'border-stone-900/15' : 'border-white/20';
+  const placeholderClass = isDarkText
+    ? 'border-stone-400/60 text-stone-400 bg-stone-900/[0.03]'
+    : 'border-white/40 text-white/60 bg-white/10';
+
+  const rowsToRender = isPreview
+    ? state.scheduleItems
+    : state.scheduleItems.filter(
+        (row) => row.time.trim().length > 0 || row.activity.trim().length > 0,
+      );
+
+  // Adapt spacing slightly when there are many items so readability stays high
+  const isDense = rowsToRender.length >= 9;
+
+  useEffect(() => {
+    if (!isPreview || !onOverflowChange) return;
+
+    if (!state.visibility.schedulePanel) {
+      onOverflowChange(false);
+      return;
+    }
+
+    const checkOverflow = () => {
+      const container = containerRef.current;
+      const content = contentRef.current;
+      if (!container || !content) return;
+      const overflowing = content.scrollHeight > container.clientHeight + 2;
+      onOverflowChange(overflowing);
+    };
+
+    checkOverflow();
+
+    const observer = new ResizeObserver(checkOverflow);
+    if (contentRef.current) observer.observe(contentRef.current);
+    if (containerRef.current) observer.observe(containerRef.current);
+
+    return () => observer.disconnect();
+  }, [
+    isPreview,
+    onOverflowChange,
+    state.visibility.schedulePanel,
+    state.scheduleItems,
+  ]);
+
+  return (
+    <div
+      className="relative shrink-0 overflow-hidden invitation-font-sans"
+      style={{ width: PANEL_WIDTH, height: PANEL_HEIGHT }}
+    >
+      <PanelBackgroundLayer
+        settings={background}
+        textTheme={state.textTheme}
+        overlayOpacity={state.overlayOpacity}
+      />
+
+      {state.visibility.schedulePanel && (
+        <div
+          ref={containerRef}
+          className="relative z-10 flex h-full w-full flex-col px-11 py-12"
+        >
+          <div ref={contentRef} className="flex flex-col">
+            {/* Fixed Heading */}
+            <div className={`border-b pb-4 text-center ${dividerColor}`}>
+              <h2
+                className={`text-[24px] font-bold tracking-tight ${primaryText}`}
+                style={{
+                  fontFamily: getFontStack(state.fonts.scheduleHeading),
+                  color: state.colors.scheduleHeading || undefined,
+                }}
+              >
+                {FIXED_SCHEDULE_HEADING}
+              </h2>
+            </div>
+
+            {/* Schedule Rows */}
+            <div
+              className={isDense ? 'mt-4 divide-y' : 'mt-6 divide-y'}
+              style={{
+                fontFamily: getFontStack(state.fonts.scheduleBody),
+                color: state.colors.scheduleBody || undefined,
+              }}
+            >
+              {rowsToRender.length === 0 ? (
+                isPreview ? (
+                  <div
+                    className={`mt-4 rounded-lg border border-dashed px-4 py-8 text-center text-xs ${placeholderClass}`}
+                  >
+                    Chưa có khung giờ. Thêm nội dung lịch trình ở bảng chỉnh sửa.
+                  </div>
+                ) : null
+              ) : (
+                rowsToRender.map((item) => {
+                  const timeText = item.time.trim();
+                  const activityText = item.activity.trim();
+                  return (
+                    <div
+                      key={item.id}
+                      className={`grid grid-cols-[72px_1fr] items-baseline gap-4 ${
+                        isDense ? 'py-2' : 'py-3'
+                      } ${dividerColor}`}
+                    >
+                      <div
+                        className={`font-semibold tabular-nums ${
+                          isDense ? 'text-[13px]' : 'text-[14px]'
+                        } ${state.colors.scheduleBody ? '' : primaryText}`}
+                        style={{
+                          color: state.colors.scheduleBody || undefined,
+                        }}
+                      >
+                        {timeText || (isPreview ? '--:--' : '')}
+                      </div>
+                      <div
+                        className={`min-w-0 break-words leading-relaxed ${
+                          isDense ? 'text-[13px]' : 'text-[14px]'
+                        } ${state.colors.scheduleBody ? '' : secondaryText}`}
+                        style={{
+                          color: state.colors.scheduleBody || undefined,
+                        }}
+                      >
+                        {activityText ||
+                          (isPreview ? (
+                            <span className="italic opacity-60">
+                              Chưa nhập hoạt động
+                            </span>
+                          ) : (
+                            ''
+                          ))}
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

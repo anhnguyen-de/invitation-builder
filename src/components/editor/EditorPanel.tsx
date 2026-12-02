@@ -1,0 +1,686 @@
+import {
+  FileText,
+  BookOpen,
+  Download,
+  Type,
+  Image as ImageIcon,
+  AlertCircle,
+  CheckCircle2,
+  Loader2,
+} from 'lucide-react';
+import type {
+  CardFormat,
+  ExportScale,
+  FieldColors,
+  FieldFonts,
+  InvitationState,
+  TitleMode,
+  VisibilityState,
+} from '../../types/invitation';
+import { FIXED_INVITATION_LINE } from '../../types/invitation';
+import type { FontOptionId } from '../../config/fonts';
+import { validateEventDateTime } from '../../utils/dateTime';
+import {
+  getAttendeeNameTypography,
+  getProgramTitleTypography,
+  TEXT_LENGTH_GUIDELINES,
+} from '../../utils/typography';
+import { VisibilityFieldCard } from './VisibilityFieldCard';
+import { ImageUploadControl } from './ImageUploadControl';
+import { CompanyLogoSelector } from './CompanyLogoSelector';
+import { FontAndColorControl } from './FontAndColorControl';
+import { BackgroundSection } from './BackgroundSection';
+import { ScheduleEditor } from './ScheduleEditor';
+
+export type ExportTarget = 'full' | 'panelA' | 'panelB';
+
+interface EditorPanelProps {
+  state: InvitationState;
+  onChangeState: (patch: Partial<InvitationState>) => void;
+  onChangeVisibility: <K extends keyof VisibilityState>(
+    key: K,
+    value: boolean,
+  ) => void;
+  onChangeFont: <K extends keyof FieldFonts>(
+    key: K,
+    value: FontOptionId,
+  ) => void;
+  onChangeColor: <K extends keyof FieldColors>(
+    key: K,
+    value: string,
+  ) => void;
+  scheduleOverflow: boolean;
+  exportScale: ExportScale;
+  onChangeExportScale: (scale: ExportScale) => void;
+  isExporting: boolean;
+  exportError: string | null;
+  exportSuccess: string | null;
+  onExport: (target: ExportTarget) => void;
+}
+
+export function EditorPanel({
+  state,
+  onChangeState,
+  onChangeVisibility,
+  onChangeFont,
+  onChangeColor,
+  scheduleOverflow,
+  exportScale,
+  onChangeExportScale,
+  isExporting,
+  exportError,
+  exportSuccess,
+  onExport,
+}: EditorPanelProps) {
+  const dateTimeCheck = validateEventDateTime(state.eventDate, state.eventTime);
+  const attendeeTypo = getAttendeeNameTypography(state.attendeeName);
+  const titleTypo = getProgramTitleTypography(state.programTitleText);
+
+  const handleFormatChange = (format: CardFormat) => {
+    onChangeState({ format });
+  };
+
+  const handleTitleModeChange = (titleMode: TitleMode) => {
+    // Keep both programTitleText and programTitleImage intact when switching
+    onChangeState({ titleMode });
+  };
+
+  return (
+    <div className="space-y-6 pb-8">
+      {/* 1. Format Selection */}
+      <section aria-labelledby="section-format" className="space-y-2.5">
+        <h2
+          id="section-format"
+          className="text-xs font-semibold uppercase tracking-wider text-stone-500"
+        >
+          1. Kiểu thiệp
+        </h2>
+        <div className="grid grid-cols-2 gap-2.5">
+          <button
+            type="button"
+            onClick={() => handleFormatChange('single')}
+            aria-pressed={state.format === 'single'}
+            className={`flex flex-col items-start gap-1 rounded-xl border p-3 text-left transition cursor-pointer ${
+              state.format === 'single'
+                ? 'border-stone-900 bg-stone-900 text-white shadow-xs'
+                : 'border-stone-200 bg-white text-stone-800 hover:border-stone-300'
+            }`}
+          >
+            <div className="flex items-center gap-2">
+              <FileText className="h-4 w-4" />
+              <span className="text-sm font-semibold">Thiệp đơn</span>
+            </div>
+            <span
+              className={`text-[11px] ${
+                state.format === 'single' ? 'text-stone-300' : 'text-stone-500'
+              }`}
+            >
+              1 mặt thông tin sự kiện
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleFormatChange('double')}
+            aria-pressed={state.format === 'double'}
+            className={`flex flex-col items-start gap-1 rounded-xl border p-3 text-left transition cursor-pointer ${
+              state.format === 'double'
+                ? 'border-stone-900 bg-stone-900 text-white shadow-xs'
+                : 'border-stone-200 bg-white text-stone-800 hover:border-stone-300'
+            }`}
+          >
+            <div className="flex items-center gap-2">
+              <BookOpen className="h-4 w-4" />
+              <span className="text-sm font-semibold">Thiệp gấp đôi</span>
+            </div>
+            <span
+              className={`text-[11px] ${
+                state.format === 'double' ? 'text-stone-300' : 'text-stone-500'
+              }`}
+            >
+              2 mặt: Thông tin &amp; Lịch trình
+            </span>
+          </button>
+        </div>
+      </section>
+
+      {/* 2. Background Artwork */}
+      <section aria-labelledby="section-background" className="space-y-2.5">
+        <h2
+          id="section-background"
+          className="text-xs font-semibold uppercase tracking-wider text-stone-500"
+        >
+          2. Ảnh nền
+        </h2>
+        <BackgroundSection
+          format={state.format}
+          backgroundMode={state.backgroundMode}
+          sharedBackground={state.sharedBackground}
+          panelABackground={state.panelABackground}
+          panelBBackground={state.panelBBackground}
+          textTheme={state.textTheme}
+          overlayOpacity={state.overlayOpacity}
+          onBackgroundModeChange={(backgroundMode) =>
+            onChangeState({ backgroundMode })
+          }
+          onSharedBackgroundChange={(sharedBackground) =>
+            onChangeState({ sharedBackground })
+          }
+          onPanelABackgroundChange={(panelABackground) =>
+            onChangeState({ panelABackground })
+          }
+          onPanelBBackgroundChange={(panelBBackground) =>
+            onChangeState({ panelBBackground })
+          }
+          onTextThemeChange={(textTheme) => onChangeState({ textTheme })}
+          onOverlayOpacityChange={(overlayOpacity) =>
+            onChangeState({ overlayOpacity })
+          }
+        />
+      </section>
+
+      {/* 3. Invitation Content Fields (Exact Card Order) */}
+      <section aria-labelledby="section-content" className="space-y-2.5">
+        <div className="flex items-baseline justify-between gap-2">
+          <h2
+            id="section-content"
+            className="text-xs font-semibold uppercase tracking-wider text-stone-500"
+          >
+            3. Thông tin thiệp
+          </h2>
+          <span className="text-[11px] text-stone-400">
+            Theo đúng thứ tự trên thiệp
+          </span>
+        </div>
+
+        <div className="space-y-2.5">
+          {/* 1. Company Name */}
+          <VisibilityFieldCard
+            id="field-company-name"
+            orderNumber={1}
+            label="Tên công ty"
+            visible={state.visibility.companyName}
+            onToggleVisibility={(v) => onChangeVisibility('companyName', v)}
+          >
+            <div className="space-y-2">
+              <input
+                id="field-company-name"
+                type="text"
+                value={state.companyName}
+                onChange={(e) => onChangeState({ companyName: e.target.value })}
+                placeholder="Nhập tên công ty..."
+                className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 placeholder:text-stone-400 focus:border-stone-900 focus:outline-none"
+              />
+              <FontAndColorControl
+                id="company-name"
+                font={state.fonts.companyName}
+                color={state.colors.companyName}
+                textTheme={state.textTheme}
+                onChangeFont={(font) => onChangeFont('companyName', font)}
+                onChangeColor={(color) => onChangeColor('companyName', color)}
+              />
+            </div>
+            {state.companyName.trim().length >
+              TEXT_LENGTH_GUIDELINES.companyName && (
+              <p className="mt-1.5 text-[11px] text-amber-700">
+                Tên công ty khá dài ({state.companyName.trim().length} ký tự), chữ sẽ tự thu nhỏ để vừa khung.
+              </p>
+            )}
+          </VisibilityFieldCard>
+
+          {/* 2. Company Logo */}
+          <VisibilityFieldCard
+            id="field-company-logo"
+            orderNumber={2}
+            label="Logo công ty"
+            visible={state.visibility.companyLogo}
+            onToggleVisibility={(v) => onChangeVisibility('companyLogo', v)}
+          >
+            <CompanyLogoSelector
+              id="field-company-logo"
+              image={state.companyLogo}
+              logoHeight={state.companyLogoHeight}
+              onChange={(companyLogo) => onChangeState({ companyLogo })}
+              onChangeLogoHeight={(companyLogoHeight) =>
+                onChangeState({ companyLogoHeight })
+              }
+            />
+          </VisibilityFieldCard>
+
+          {/* 3. Fixed Invitation Line */}
+          <VisibilityFieldCard
+            id="field-invitation-line"
+            orderNumber={3}
+            label={FIXED_INVITATION_LINE}
+            description="Dòng mở đầu cố định trên thiệp"
+            visible={state.visibility.invitationLine}
+            onToggleVisibility={(v) => onChangeVisibility('invitationLine', v)}
+          >
+            <FontAndColorControl
+              id="invitation-line"
+              font={state.fonts.invitationLine}
+              color={state.colors.invitationLine}
+              textTheme={state.textTheme}
+              onChangeFont={(font) => onChangeFont('invitationLine', font)}
+              onChangeColor={(color) => onChangeColor('invitationLine', color)}
+            />
+          </VisibilityFieldCard>
+
+          {/* 4. Attendee Name */}
+          <VisibilityFieldCard
+            id="field-attendee-name"
+            orderNumber={4}
+            label="Tên người tham dự"
+            visible={state.visibility.attendeeName}
+            onToggleVisibility={(v) => onChangeVisibility('attendeeName', v)}
+          >
+            <div className="space-y-2">
+              <input
+                id="field-attendee-name"
+                type="text"
+                value={state.attendeeName}
+                onChange={(e) => onChangeState({ attendeeName: e.target.value })}
+                placeholder="Nhập tên khách mời..."
+                className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 placeholder:text-stone-400 focus:border-stone-900 focus:outline-none"
+              />
+              <FontAndColorControl
+                id="attendee-name"
+                font={state.fonts.attendeeName}
+                color={state.colors.attendeeName}
+                textTheme={state.textTheme}
+                onChangeFont={(font) => onChangeFont('attendeeName', font)}
+                onChangeColor={(color) => onChangeColor('attendeeName', color)}
+              />
+            </div>
+            <div className="mt-1.5 flex items-center justify-between gap-2 text-[11px] text-stone-500">
+              <span>Cỡ chữ tự động cân chỉnh ({attendeeTypo.fontSizePx}px)</span>
+              {attendeeTypo.isLongWarning && (
+                <span className="text-amber-700">
+                  Tên khá dài — đã tự động thu gọn cỡ chữ
+                </span>
+              )}
+            </div>
+          </VisibilityFieldCard>
+
+          {/* 5. Program / Event Title (Text or Image Mode) */}
+          <VisibilityFieldCard
+            id="field-program-title"
+            orderNumber={5}
+            label="Tên chương trình"
+            visible={state.visibility.programTitle}
+            onToggleVisibility={(v) => onChangeVisibility('programTitle', v)}
+          >
+            <div className="space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-medium text-stone-600">
+                  Dạng tiêu đề
+                </span>
+                <div
+                  role="group"
+                  aria-label="Dạng tiêu đề"
+                  className="inline-flex rounded-lg border border-stone-200 bg-stone-100 p-0.5"
+                >
+                  <button
+                    type="button"
+                    onClick={() => handleTitleModeChange('text')}
+                    aria-pressed={state.titleMode === 'text'}
+                    className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition cursor-pointer ${
+                      state.titleMode === 'text'
+                        ? 'bg-white text-stone-900 shadow-xs'
+                        : 'text-stone-600 hover:text-stone-900'
+                    }`}
+                  >
+                    <Type className="h-3.5 w-3.5" />
+                    Văn bản
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleTitleModeChange('image')}
+                    aria-pressed={state.titleMode === 'image'}
+                    className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition cursor-pointer ${
+                      state.titleMode === 'image'
+                        ? 'bg-white text-stone-900 shadow-xs'
+                        : 'text-stone-600 hover:text-stone-900'
+                    }`}
+                  >
+                    <ImageIcon className="h-3.5 w-3.5" />
+                    Hình ảnh
+                  </button>
+                </div>
+              </div>
+
+              {state.titleMode === 'text' ? (
+                <div className="space-y-2">
+                  <textarea
+                    id="field-program-title"
+                    rows={2}
+                    value={state.programTitleText}
+                    onChange={(e) =>
+                      onChangeState({ programTitleText: e.target.value })
+                    }
+                    placeholder="Nhập tên chương trình / sự kiện..."
+                    className="w-full resize-y rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 placeholder:text-stone-400 focus:border-stone-900 focus:outline-none"
+                  />
+                  <FontAndColorControl
+                    id="program-title"
+                    font={state.fonts.programTitle}
+                    color={state.colors.programTitle}
+                    textTheme={state.textTheme}
+                    onChangeFont={(font) => onChangeFont('programTitle', font)}
+                    onChangeColor={(color) =>
+                      onChangeColor('programTitle', color)
+                    }
+                  />
+                  <div className="flex items-center justify-between gap-2 text-[11px] text-stone-500">
+                    <span>Cỡ chữ tiêu đề ({titleTypo.fontSizePx}px)</span>
+                    {titleTypo.isLongWarning && (
+                      <span className="text-amber-700">
+                        Tiêu đề dài — hãy kiểm tra bố cục trên bản xem trước
+                      </span>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <ImageUploadControl
+                  id="field-program-title-image"
+                  image={state.programTitleImage}
+                  onChange={(programTitleImage) =>
+                    onChangeState({ programTitleImage })
+                  }
+                  uploadLabel="Tải ảnh tiêu đề chương trình"
+                  helperText="Giữ nguyên tỉ lệ gốc, ưu tiên PNG nền trong suốt hoặc SVG"
+                />
+              )}
+            </div>
+          </VisibilityFieldCard>
+
+          {/* 6. Event Date and Time */}
+          <VisibilityFieldCard
+            id="field-event-date"
+            orderNumber={6}
+            label="Thời gian"
+            visible={state.visibility.dateTime}
+            onToggleVisibility={(v) => onChangeVisibility('dateTime', v)}
+          >
+            <div className="space-y-2.5">
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                <div>
+                  <label
+                    htmlFor="field-event-date"
+                    className="mb-1 block text-xs font-medium text-stone-600"
+                  >
+                    Ngày tổ chức
+                  </label>
+                  <input
+                    id="field-event-date"
+                    type="date"
+                    value={state.eventDate}
+                    onChange={(e) =>
+                      onChangeState({ eventDate: e.target.value })
+                    }
+                    className="w-full rounded-lg border border-stone-300 bg-white px-2.5 py-2 text-sm text-stone-900 focus:border-stone-900 focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="field-event-time"
+                    className="mb-1 block text-xs font-medium text-stone-600"
+                  >
+                    Giờ bắt đầu (24h)
+                  </label>
+                  <input
+                    id="field-event-time"
+                    type="time"
+                    value={state.eventTime}
+                    onChange={(e) =>
+                      onChangeState({ eventTime: e.target.value })
+                    }
+                    className="w-full rounded-lg border border-stone-300 bg-white px-2.5 py-2 text-sm text-stone-900 tabular-nums focus:border-stone-900 focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              {dateTimeCheck.dateError && (
+                <p className="text-xs text-red-600">{dateTimeCheck.dateError}</p>
+              )}
+              {dateTimeCheck.timeError && (
+                <p className="text-xs text-red-600">{dateTimeCheck.timeError}</p>
+              )}
+
+              {dateTimeCheck.formattedDisplay && (
+                <div className="rounded-md bg-stone-100 px-2.5 py-1.5 text-xs text-stone-700">
+                  <span className="text-stone-500">Hiển thị: </span>
+                  <span className="font-medium">
+                    {dateTimeCheck.formattedDisplay}
+                  </span>
+                </div>
+              )}
+
+              <FontAndColorControl
+                id="date-time"
+                font={state.fonts.dateTime}
+                color={state.colors.dateTime}
+                textTheme={state.textTheme}
+                onChangeFont={(font) => onChangeFont('dateTime', font)}
+                onChangeColor={(color) => onChangeColor('dateTime', color)}
+              />
+            </div>
+          </VisibilityFieldCard>
+
+          {/* 7. Venue Block (Two lines: Name + Address) */}
+          <VisibilityFieldCard
+            id="field-venue-name"
+            orderNumber={7}
+            label="Địa điểm"
+            visible={state.visibility.venue}
+            onToggleVisibility={(v) => onChangeVisibility('venue', v)}
+          >
+            <div className="space-y-3">
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="field-venue-name"
+                  className="block text-xs font-medium text-stone-600"
+                >
+                  Tên địa điểm
+                </label>
+                <input
+                  id="field-venue-name"
+                  type="text"
+                  value={state.venueName}
+                  onChange={(e) => onChangeState({ venueName: e.target.value })}
+                  placeholder="Nhập tên địa điểm..."
+                  className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 placeholder:text-stone-400 focus:border-stone-900 focus:outline-none"
+                />
+                <FontAndColorControl
+                  id="venue-name"
+                  label="Tên địa điểm"
+                  font={state.fonts.venueName}
+                  color={state.colors.venueName}
+                  textTheme={state.textTheme}
+                  onChangeFont={(font) => onChangeFont('venueName', font)}
+                  onChangeColor={(color) => onChangeColor('venueName', color)}
+                />
+                {state.venueName.trim().length >
+                  TEXT_LENGTH_GUIDELINES.venueName && (
+                  <p className="text-[11px] text-amber-700">
+                    Tên địa điểm khá dài ({state.venueName.trim().length} ký tự).
+                  </p>
+                )}
+              </div>
+
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="field-venue-address"
+                  className="block text-xs font-medium text-stone-600"
+                >
+                  Địa chỉ
+                </label>
+                <textarea
+                  id="field-venue-address"
+                  rows={2}
+                  value={state.venueAddress}
+                  onChange={(e) =>
+                    onChangeState({ venueAddress: e.target.value })
+                  }
+                  placeholder="Nhập địa chỉ chi tiết..."
+                  className="w-full resize-y rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 placeholder:text-stone-400 focus:border-stone-900 focus:outline-none"
+                />
+                <FontAndColorControl
+                  id="venue-address"
+                  label="Địa chỉ"
+                  font={state.fonts.venueAddress}
+                  color={state.colors.venueAddress}
+                  textTheme={state.textTheme}
+                  onChangeFont={(font) => onChangeFont('venueAddress', font)}
+                  onChangeColor={(color) =>
+                    onChangeColor('venueAddress', color)
+                  }
+                />
+                {state.venueAddress.trim().length >
+                  TEXT_LENGTH_GUIDELINES.venueAddress && (
+                  <p className="text-[11px] text-amber-700">
+                    Địa chỉ khá dài ({state.venueAddress.trim().length} ký tự), sẽ tự xuống dòng trong khung thiệp.
+                  </p>
+                )}
+              </div>
+            </div>
+          </VisibilityFieldCard>
+        </div>
+      </section>
+
+      {/* 4. Schedule Editor (Only for Double-Panel Format) */}
+      {state.format === 'double' && (
+        <section aria-labelledby="section-schedule" className="space-y-2.5">
+          <h2
+            id="section-schedule"
+            className="text-xs font-semibold uppercase tracking-wider text-stone-500"
+          >
+            4. Nội dung chương trình
+          </h2>
+          <ScheduleEditor
+            items={state.scheduleItems}
+            visible={state.visibility.schedulePanel}
+            isOverflowing={scheduleOverflow}
+            textTheme={state.textTheme}
+            headingFont={state.fonts.scheduleHeading}
+            bodyFont={state.fonts.scheduleBody}
+            headingColor={state.colors.scheduleHeading}
+            bodyColor={state.colors.scheduleBody}
+            onChangeHeadingFont={(font) =>
+              onChangeFont('scheduleHeading', font)
+            }
+            onChangeBodyFont={(font) => onChangeFont('scheduleBody', font)}
+            onChangeHeadingColor={(color) =>
+              onChangeColor('scheduleHeading', color)
+            }
+            onChangeBodyColor={(color) => onChangeColor('scheduleBody', color)}
+            onToggleVisibility={(v) => onChangeVisibility('schedulePanel', v)}
+            onChangeItems={(scheduleItems) => onChangeState({ scheduleItems })}
+          />
+        </section>
+      )}
+
+      {/* 5. Export Actions */}
+      <section aria-labelledby="section-export" className="space-y-2.5">
+        <h2
+          id="section-export"
+          className="text-xs font-semibold uppercase tracking-wider text-stone-500"
+        >
+          {state.format === 'double' ? '5. Xuất thiệp' : '4. Xuất thiệp'}
+        </h2>
+        <div className="rounded-xl border border-stone-200 bg-white p-3.5 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-medium text-stone-700">
+              Độ phân giải xuất ảnh (PNG)
+            </span>
+            <div className="inline-flex rounded-md border border-stone-200 bg-stone-100 p-0.5">
+              <button
+                type="button"
+                onClick={() => onChangeExportScale(2)}
+                className={`rounded px-2.5 py-1 text-xs font-medium transition cursor-pointer ${
+                  exportScale === 2
+                    ? 'bg-stone-900 text-white'
+                    : 'text-stone-600 hover:text-stone-900'
+                }`}
+              >
+                2× (Sắc nét)
+              </button>
+              <button
+                type="button"
+                onClick={() => onChangeExportScale(3)}
+                className={`rounded px-2.5 py-1 text-xs font-medium transition cursor-pointer ${
+                  exportScale === 3
+                    ? 'bg-stone-900 text-white'
+                    : 'text-stone-600 hover:text-stone-900'
+                }`}
+              >
+                3× (Siêu nét)
+              </button>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            disabled={isExporting}
+            onClick={() => onExport('full')}
+            className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-stone-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-stone-800 disabled:opacity-60 cursor-pointer"
+          >
+            {isExporting ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Download className="h-4 w-4" />
+            )}
+            {isExporting
+              ? 'Đang xuất ảnh PNG...'
+              : state.format === 'double'
+                ? 'Xuất thiệp gấp đôi (PNG 2 mặt)'
+                : 'Xuất thiệp (PNG)'}
+          </button>
+
+          {state.format === 'double' && (
+            <div className="grid grid-cols-2 gap-2 pt-0.5">
+              <button
+                type="button"
+                disabled={isExporting}
+                onClick={() => onExport('panelA')}
+                className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-stone-300 bg-white px-2.5 py-2 text-xs font-medium text-stone-700 transition hover:bg-stone-50 disabled:opacity-60 cursor-pointer"
+              >
+                <Download className="h-3.5 w-3.5" />
+                Xuất riêng Mặt 1
+              </button>
+              <button
+                type="button"
+                disabled={isExporting}
+                onClick={() => onExport('panelB')}
+                className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-stone-300 bg-white px-2.5 py-2 text-xs font-medium text-stone-700 transition hover:bg-stone-50 disabled:opacity-60 cursor-pointer"
+              >
+                <Download className="h-3.5 w-3.5" />
+                Xuất riêng Mặt 2
+              </button>
+            </div>
+          )}
+
+          {exportError && (
+            <div
+              role="alert"
+              className="flex items-start gap-2 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700"
+            >
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+              <span>{exportError}</span>
+            </div>
+          )}
+
+          {exportSuccess && !exportError && (
+            <div
+              role="status"
+              className="flex items-start gap-2 rounded-lg bg-emerald-50 px-3 py-2 text-xs text-emerald-800"
+            >
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+              <span>{exportSuccess}</span>
+            </div>
+          )}
+        </div>
+      </section>
+    </div>
+  );
+}

@@ -1,0 +1,33 @@
+@import './styles/fonts.css';
+@import 'tailwindcss';
+
+:root {
+  --invitation-font-sans: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+  --invitation-font-display: 'Source Serif 4', Georgia, serif;
+}
+
+@theme {
+  --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+  --font-display: 'Source Serif 4', Georgia, serif;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--invitation-font-sans);
+    background-color: #f4f2ee;
+    color: #1c1917;
+  }
+}
+
+.invitation-font-sans {
+  font-family: var(--invitation-font-sans);
+}
+
+.invitation-font-display {
+  font-family: var(--invitation-font-display);
+}
+
+.text-balance {
+  text-wrap: balance;
+}
