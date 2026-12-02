@@ -21,6 +21,7 @@ import { COMPANY_LOGO_PRESETS, loadPresetLogo } from './config/companyLogos';
 import { preloadInvitationFonts } from './config/fonts';
 import { LocalFontsProvider } from './context/LocalFontsContext';
 import { embedUsedLocalFonts } from './utils/localFonts';
+import { embedUsedGoogleFonts } from './utils/googleFonts';
 import { EditorPanel, type ExportTarget } from './components/editor/EditorPanel';
 import { PreviewStage } from './components/preview/PreviewStage';
 import {
@@ -248,7 +249,10 @@ export function App() {
           defaultPrefix,
         );
 
-        await embedUsedLocalFonts(Object.values(state.fonts));
+        await Promise.all([
+          embedUsedLocalFonts(Object.values(state.fonts)),
+          embedUsedGoogleFonts(Object.values(state.fonts)),
+        ]);
 
         await exportElementToPng({
           element,

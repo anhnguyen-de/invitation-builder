@@ -11,6 +11,12 @@ import {
   extractLocalFontFamily,
   toLocalFontId,
 } from '../../utils/localFonts';
+import {
+  extractGoogleFontFamily,
+  GOOGLE_VIETNAMESE_FONTS,
+  loadGoogleFont,
+  toGoogleFontId,
+} from '../../utils/googleFonts';
 import { useLocalFonts } from '../../context/LocalFontsContext';
 import { ColorFillPicker } from './ColorFillPicker';
 
@@ -51,7 +57,7 @@ export function FontAndColorControl({
   onChangeFontSize,
   onChangeTextStroke,
 }: FontAndColorControlProps) {
-  const { localFontFamilies } = useLocalFonts();
+  const { localFontFamilies, customGoogleFonts } = useLocalFonts();
   const fallbackSolid = textTheme === 'dark' ? '#1c1917' : '#ffffff';
   const effectiveSize = fontSize ?? defaultFontSize;
 
@@ -63,6 +69,11 @@ export function FontAndColorControl({
     const localFamily = extractLocalFontFamily(nextFont);
     if (localFamily) {
       void ensureLocalFontEmbedded(localFamily);
+      return;
+    }
+    const googleFamily = extractGoogleFontFamily(nextFont);
+    if (googleFamily) {
+      void loadGoogleFont(googleFamily);
     }
   };
 
@@ -103,6 +114,22 @@ export function FontAndColorControl({
             {SCRIPT_FONTS.map((item) => (
               <option key={item.id} value={item.id}>
                 {item.label}
+              </option>
+            ))}
+          </optgroup>
+          {customGoogleFonts.length > 0 && (
+            <optgroup label={`Google Fonts đã thêm (${customGoogleFonts.length})`}>
+              {customGoogleFonts.map((family) => (
+                <option key={`custom-g-${family}`} value={toGoogleFontId(family)}>
+                  {family}
+                </option>
+              ))}
+            </optgroup>
+          )}
+          <optgroup label={`Google Fonts — Tiếng Việt (${GOOGLE_VIETNAMESE_FONTS.length})`}>
+            {GOOGLE_VIETNAMESE_FONTS.map((item) => (
+              <option key={`g-${item.family}`} value={toGoogleFontId(item.family)}>
+                {item.family}
               </option>
             ))}
           </optgroup>

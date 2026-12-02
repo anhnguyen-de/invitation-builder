@@ -1,4 +1,5 @@
 import { extractLocalFontFamily } from '../utils/localFonts';
+import { extractGoogleFontFamily } from '../utils/googleFonts';
 
 export type BuiltInFontId =
   | 'mona-sans'
@@ -147,6 +148,11 @@ export function getFontStack(id: FontOptionId): string {
   const localFamily = extractLocalFontFamily(id);
   if (localFamily) {
     const safeFamily = localFamily.replace(/'/g, "\\'");
+    return `'${safeFamily}', 'Be Vietnam Pro', system-ui, -apple-system, sans-serif`;
+  }
+  const googleFamily = extractGoogleFontFamily(id);
+  if (googleFamily) {
+    const safeFamily = googleFamily.replace(/'/g, "\\'");
     return `'${safeFamily}', 'Be Vietnam Pro', system-ui, -apple-system, sans-serif`;
   }
   return getFontOption(id).stack;

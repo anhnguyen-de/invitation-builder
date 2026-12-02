@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   FileText,
   BookOpen,
@@ -13,6 +14,8 @@ import {
   AlignRight,
   Move,
   RotateCcw,
+  ExternalLink,
+  Plus,
 } from 'lucide-react';
 import type {
   CardFormat,
@@ -49,6 +52,7 @@ import { FontAndColorControl } from './FontAndColorControl';
 import { BackgroundSection } from './BackgroundSection';
 import { ScheduleEditor } from './ScheduleEditor';
 import { useLocalFonts } from '../../context/LocalFontsContext';
+import { GOOGLE_FONTS_VIETNAMESE_URL } from '../../utils/googleFonts';
 
 export type ExportTarget = 'full' | 'panelA' | 'panelB';
 
@@ -103,7 +107,21 @@ export function EditorPanel({
     scanError: fontScanError,
     isSupported: isLocalFontSupported,
     scanLocalFonts,
+    isLoadingGoogleFont,
+    googleFontError,
+    googleFontSuccess,
+    addGoogleFontFromInput,
   } = useLocalFonts();
+
+  const [googleFontInput, setGoogleFontInput] = useState('');
+
+  const handleAddGoogleFont = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const added = await addGoogleFontFromInput(googleFontInput);
+    if (added) {
+      setGoogleFontInput('');
+    }
+  };
 
   const dateTimeCheck = validateEventDateTime(state.eventDate, state.eventTime);
   const companyTypo = getCompanyNameTypography(FIXED_COMPANY_NAME);
@@ -443,44 +461,94 @@ export function EditorPanel({
           </span>
         </div>
 
-        {/* Local System Fonts Scanner Bar */}
-        <div className="rounded-xl border border-stone-200 bg-white px-3 py-2.5 space-y-1.5">
-          <div className="flex items-center justify-between gap-2">
-            <div className="min-w-0">
-              <p className="text-xs font-medium text-stone-800">
-                Font chữ đã cài trên máy
-              </p>
-              <p className="text-[11px] text-stone-500">
-                {localFontFamilies.length > 0
-                  ? `Đã nạp ${localFontFamilies.length} font từ máy vào danh sách chọn`
-                  : isLocalFontSupported
-                    ? 'Quét để dùng trực tiếp font đã cài trong Windows (Chrome/Edge)'
-                    : 'Chỉ hỗ trợ trên Chrome / Edge máy tính'}
-              </p>
+        {/* Local System Fonts + Google Fonts Bar */}
+        <div className="rounded-xl border border-stone-200 bg-white px-3 py-2.5 space-y-2.5">
+          {/* Row 1: Local system font scanner */}
+          <div className="space-y-1">
+            <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-xs font-medium text-stone-800">
+                  Font chữ đã cài trên máy
+                </p>
+                <p className="text-[11px] text-stone-500">
+                  {localFontFamilies.length > 0
+                    ? `Đã nạp ${localFontFamilies.length} font từ máy vào danh sách chọn`
+                    : isLocalFontSupported
+                      ? 'Quét để dùng trực tiếp font đã cài trong Windows (Chrome/Edge)'
+                      : 'Chỉ hỗ trợ trên Chrome / Edge máy tính'}
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={isScanningFonts || !isLocalFontSupported}
+                onClick={() => void scanLocalFonts()}
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-stone-300 bg-stone-50 px-2.5 py-1.5 text-xs font-medium text-stone-800 transition hover:bg-stone-100 disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
+              >
+                {isScanningFonts ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Type className="h-3.5 w-3.5" />
+                )}
+                <span>
+                  {isScanningFonts
+                    ? 'Đang quét...'
+                    : localFontFamilies.length > 0
+                      ? 'Quét lại'
+                      : 'Quét font máy'}
+                </span>
+              </button>
             </div>
-            <button
-              type="button"
-              disabled={isScanningFonts || !isLocalFontSupported}
-              onClick={() => void scanLocalFonts()}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-stone-300 bg-stone-50 px-2.5 py-1.5 text-xs font-medium text-stone-800 transition hover:bg-stone-100 disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
-            >
-              {isScanningFonts ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              ) : (
-                <Type className="h-3.5 w-3.5" />
-              )}
-              <span>
-                {isScanningFonts
-                  ? 'Đang quét...'
-                  : localFontFamilies.length > 0
-                    ? 'Quét lại'
-                    : 'Quét font máy'}
-              </span>
-            </button>
+            {fontScanError && (
+              <p className="text-[11px] text-red-600">{fontScanError}</p>
+            )}
           </div>
-          {fontScanError && (
-            <p className="text-[11px] text-red-600">{fontScanError}</p>
-          )}
+
+          {/* Row 2: Google Fonts link + paste URL/name loader */}
+          <div className="border-t border-stone-100 pt-2.5 space-y-1.5">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-medium text-stone-800">
+                Google Fonts (Tiếng Việt)
+              </p>
+              <a
+                href={GOOGLE_FONTS_VIETNAMESE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-[11px] font-medium text-stone-700 underline decoration-stone-300 underline-offset-2 hover:text-stone-900"
+              >
+                Mở Google Fonts
+                <ExternalLink className="h-3 w-3" />
+              </a>
+            </div>
+
+            <form onSubmit={handleAddGoogleFont} className="flex gap-1.5">
+              <input
+                type="text"
+                value={googleFontInput}
+                onChange={(e) => setGoogleFontInput(e.target.value)}
+                placeholder="Dán link hoặc tên font Google (VD: Playfair Display)..."
+                className="min-w-0 flex-1 rounded-lg border border-stone-200 bg-stone-50 px-2.5 py-1.5 text-xs text-stone-900 placeholder:text-stone-400 focus:border-stone-900 focus:bg-white focus:outline-none"
+              />
+              <button
+                type="submit"
+                disabled={isLoadingGoogleFont || !googleFontInput.trim()}
+                className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-stone-900 px-2.5 py-1.5 text-xs font-medium text-white transition hover:bg-stone-800 disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
+              >
+                {isLoadingGoogleFont ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Plus className="h-3.5 w-3.5" />
+                )}
+                <span>Thêm</span>
+              </button>
+            </form>
+
+            {googleFontError && (
+              <p className="text-[11px] text-red-600">{googleFontError}</p>
+            )}
+            {googleFontSuccess && !googleFontError && (
+              <p className="text-[11px] text-emerald-700">{googleFontSuccess}</p>
+            )}
+          </div>
         </div>
 
         {/* Swappable Header Order & Background Positioning Controls */}
