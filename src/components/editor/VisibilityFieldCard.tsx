@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
-import { Eye, EyeOff } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
+import { ChevronRight, Eye, EyeOff } from 'lucide-react';
 
 interface VisibilityFieldCardProps {
   id: string;
@@ -8,6 +8,7 @@ interface VisibilityFieldCardProps {
   onToggleVisibility: (visible: boolean) => void;
   orderNumber?: number;
   description?: string;
+  defaultOpen?: boolean;
   children?: ReactNode;
 }
 
@@ -16,83 +17,72 @@ export function VisibilityFieldCard({
   label,
   visible,
   onToggleVisibility,
-  orderNumber,
   description,
+  defaultOpen = false,
   children,
 }: VisibilityFieldCardProps) {
+  const [isOpen, setIsOpen] = useState(defaultOpen);
+
   return (
     <div
-      className={`rounded-xl border transition-colors ${
-        visible
-          ? 'border-stone-200 bg-white'
-          : 'border-dashed border-stone-300 bg-stone-50/80'
+      className={`border-b border-zinc-200/80 last:border-b-0 transition-colors ${
+        visible ? 'bg-white' : 'bg-zinc-50/70'
       }`}
     >
-      <div className="flex items-center justify-between gap-3 px-3.5 py-2.5">
-        <div className="flex items-center gap-2 min-w-0">
-          {orderNumber !== undefined && (
+      <div className="flex items-center justify-between gap-2 px-3 py-2.5">
+        <button
+          type="button"
+          onClick={() => setIsOpen((prev) => !prev)}
+          aria-expanded={isOpen}
+          className="flex min-w-0 flex-1 items-center gap-2 text-left cursor-pointer group"
+        >
+          <ChevronRight
+            className={`h-3.5 w-3.5 shrink-0 text-zinc-400 transition-transform duration-150 group-hover:text-zinc-700 ${
+              isOpen ? 'rotate-90 text-zinc-700' : ''
+            }`}
+          />
+          <div className="min-w-0 flex-1">
             <span
-              className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ${
+              className={`block truncate text-[13px] font-medium ${
                 visible
-                  ? 'bg-stone-900 text-white'
-                  : 'bg-stone-200 text-stone-500'
-              }`}
-            >
-              {orderNumber}
-            </span>
-          )}
-          <div className="min-w-0">
-            <label
-              htmlFor={id}
-              className={`block text-sm font-medium truncate ${
-                visible ? 'text-stone-900' : 'text-stone-500'
+                  ? 'text-zinc-900'
+                  : 'text-zinc-400 line-through decoration-zinc-300'
               }`}
             >
               {label}
-            </label>
-            {description && (
-              <p className="text-xs text-stone-500">{description}</p>
+            </span>
+            {description && !isOpen && (
+              <span className="block truncate text-[11px] text-zinc-400">
+                {description}
+              </span>
             )}
           </div>
-        </div>
+        </button>
 
-        <label className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 select-none">
-          <input
-            type="checkbox"
-            checked={visible}
-            onChange={(e) => onToggleVisibility(e.target.checked)}
-            aria-label={`Hiển thị ${label}`}
-            className="h-4 w-4 rounded border-stone-300 text-stone-900 focus:ring-stone-700 accent-stone-900 cursor-pointer"
-          />
-          <span
-            className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium ${
-              visible
-                ? 'bg-emerald-50 text-emerald-700'
-                : 'bg-stone-200/80 text-stone-600'
-            }`}
-          >
-            {visible ? (
-              <>
-                <Eye className="h-3 w-3" />
-                Hiển thị
-              </>
-            ) : (
-              <>
-                <EyeOff className="h-3 w-3" />
-                Đang ẩn
-              </>
-            )}
-          </span>
-        </label>
+        <button
+          type="button"
+          onClick={() => onToggleVisibility(!visible)}
+          aria-label={visible ? `Ẩn ${label}` : `Hiển thị ${label}`}
+          aria-pressed={visible}
+          title={visible ? 'Đang hiển thị (nhấn để ẩn)' : 'Đang ẩn (nhấn để hiện)'}
+          className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md transition cursor-pointer ${
+            visible
+              ? 'text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900'
+              : 'bg-zinc-100 text-zinc-400 hover:bg-zinc-200 hover:text-zinc-700'
+          }`}
+        >
+          {visible ? (
+            <Eye className="h-3.5 w-3.5" />
+          ) : (
+            <EyeOff className="h-3.5 w-3.5" />
+          )}
+        </button>
       </div>
 
-      {children && (
+      {isOpen && children && (
         <div
-          className={`border-t px-3.5 py-3 ${
-            visible
-              ? 'border-stone-100'
-              : 'border-stone-200/70 opacity-75'
-          }`}
+          id={`${id}-panel`}
+          className={`px-3 pb-3.5 pt-1 ${visible ? '' : 'opacity-60'}`}
         >
           {children}
         </div>

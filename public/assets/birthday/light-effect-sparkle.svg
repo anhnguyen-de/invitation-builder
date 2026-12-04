@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" fill="none">
+  <defs>
+    <radialGradient id="orbGold" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFFDF0" stop-opacity="0.95"/>
+      <stop offset="35%" stop-color="#FFE08A" stop-opacity="0.68"/>
+      <stop offset="72%" stop-color="#F5B841" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#F5B841" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="orbWarm" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.9"/>
+      <stop offset="40%" stop-color="#FFD1A3" stop-opacity="0.55"/>
+      <stop offset="75%" stop-color="#F29B6B" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#F29B6B" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="bokehRing" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFF4C8" stop-opacity="0.18"/>
+      <stop offset="76%" stop-color="#FFE294" stop-opacity="0.28"/>
+      <stop offset="90%" stop-color="#FFF6D6" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#FFE294" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="flareCore" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="1"/>
+      <stop offset="22%" stop-color="#FFF5CC" stop-opacity="0.82"/>
+      <stop offset="55%" stop-color="#FFD066" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#FFB833" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="glowSoft" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="6" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Soft Ambient Diagonal Glow -->
+  <circle cx="240" cy="560" r="190" fill="url(#orbGold)" opacity="0.45"/>
+  <circle cx="430" cy="390" r="220" fill="url(#orbWarm)" opacity="0.42"/>
+  <circle cx="600" cy="210" r="175" fill="url(#orbGold)" opacity="0.5"/>
+
+  <!-- Translucent Bokeh Discs -->
+  <circle cx="180" cy="610" r="56" fill="url(#bokehRing)"/>
+  <circle cx="290" cy="510" r="42" fill="url(#bokehRing)"/>
+  <circle cx="350" cy="450" r="68" fill="url(#bokehRing)" opacity="0.8"/>
+  <circle cx="470" cy="355" r="52" fill="url(#bokehRing)"/>
+  <circle cx="545" cy="255" r="62" fill="url(#bokehRing)" opacity="0.85"/>
+  <circle cx="645" cy="185" r="38" fill="url(#bokehRing)"/>
+  <circle cx="220" cy="465" r="26" fill="url(#bokehRing)"/>
+  <circle cx="495" cy="445" r="30" fill="url(#bokehRing)"/>
+  <circle cx="615" cy="315" r="28" fill="url(#bokehRing)"/>
+  <circle cx="375" cy="285" r="34" fill="url(#bokehRing)"/>
+
+  <!-- Major 4-Point Starlight Flares -->
+  <g filter="url(#glowSoft)">
+    <!-- Hero Star 1 -->
+    <circle cx="560" cy="230" r="72" fill="url(#flareCore)"/>
+    <path d="M560 115 L568 222 L675 230 L568 238 L560 345 L552 238 L445 230 L552 222 Z" fill="#FFFDF5"/>
+    <path d="M560 175 L564 226 L615 230 L564 234 L560 285 L556 234 L505 230 L556 226 Z" fill="#FFFFFF" transform="rotate(45 560 230)" opacity="0.65"/>
+
+    <!-- Hero Star 2 -->
+    <circle cx="265" cy="535" r="58" fill="url(#flareCore)"/>
+    <path d="M265 445 L271 529 L355 535 L271 541 L265 625 L259 541 L175 535 L259 529 Z" fill="#FFFDF5"/>
+
+    <!-- Medium Star 3 -->
+    <circle cx="425" cy="385" r="46" fill="url(#flareCore)"/>
+    <path d="M425 320 L430 380 L490 385 L430 390 L425 450 L420 390 L360 385 L420 380 Z" fill="#FFF9E0"/>
+
+    <!-- Smaller Twinkling Stars -->
+    <path d="M645 145 L649 170 L674 174 L649 178 L645 203 L641 178 L616 174 L641 170 Z" fill="#FFFDF5"/>
+    <path d="M165 615 L168 634 L187 637 L168 640 L165 659 L162 640 L143 637 L162 634 Z" fill="#FFF7D1"/>
+    <path d="M340 315 L343 332 L360 335 L343 338 L340 355 L337 338 L320 335 L337 332 Z" fill="#FFF9E0"/>
+    <path d="M510 430 L513 447 L530 450 L513 453 L510 470 L507 453 L490 450 L507 447 Z" fill="#FFF9E0"/>
+  </g>
+
+  <!-- Fine Stardust Speckles -->
+  <g fill="#FFF7D6">
+    <circle cx="140" cy="580" r="3" opacity="0.8"/>
+    <circle cx="205" cy="545" r="4" opacity="0.9"/>
+    <circle cx="245" cy="615" r="2.5" opacity="0.7"/>
+    <circle cx="315" cy="480" r="3.5" opacity="0.9"/>
+    <circle cx="370" cy="410" r="2.5" opacity="0.8"/>
+    <circle cx="395" cy="490" r="3" opacity="0.75"/>
+    <circle cx="460" cy="315" r="4" opacity="0.95"/>
+    <circle cx="515" cy="295" r="3" opacity="0.85"/>
+    <circle cx="595" cy="175" r="3.5" opacity="0.9"/>
+    <circle cx="670" cy="230" r="3" opacity="0.8"/>
+    <circle cx="485" cy="195" r="2.5" opacity="0.7"/>
+    <circle cx="305" cy="375" r="2.5" opacity="0.7"/>
+    <circle cx="615" cy="285" r="2.5" opacity="0.8"/>
+    <circle cx="215" cy="655" r="2" opacity="0.65"/>
+  </g>
+</svg>

@@ -104,6 +104,49 @@ export interface ScheduleItem {
   activity: string;
 }
 
+export type StickerLayer = 'back' | 'front';
+
+export type PhotoFrameShape =
+  | 'circle'
+  | 'arch'
+  | 'polaroid'
+  | 'rounded'
+  | 'double-luxe'
+  | 'heart';
+
+export interface PhotoFrameItem {
+  id: string;
+  shape: PhotoFrameShape;
+  label: string;
+  image: UploadedImage | null;
+  x: number; // center X in logical artwork px
+  y: number; // center Y in logical artwork px
+  width: number; // logical width in px
+  rotation: number; // degrees (-180 to 180)
+  borderColor: string;
+  borderWidth: number; // 0 to 16 px
+  shadow: boolean;
+  photoScale: number; // 1 to 2.5
+  photoOffsetX: number; // -50 to 50 (%)
+  photoOffsetY: number; // -50 to 50 (%)
+  caption: string; // used by Polaroid frame
+  layer: StickerLayer;
+}
+
+export interface StickerItem {
+  id: string;
+  assetId: string;
+  label: string;
+  src: string;
+  x: number; // center X in logical artwork px
+  y: number; // center Y in logical artwork px
+  width: number; // logical width in px
+  rotation: number; // degrees (-180 to 180)
+  opacity: number; // 0.1 to 1
+  flipX: boolean;
+  layer: StickerLayer;
+}
+
 export interface VisibilityState {
   ministryName: boolean;
   companyName: boolean;
@@ -241,6 +284,12 @@ export interface InvitationState {
 
   // Visibility toggles
   visibility: VisibilityState;
+
+  // Decorative draggable stickers / assets
+  stickers: StickerItem[];
+
+  // Draggable photo frames for user photos
+  photoFrames: PhotoFrameItem[];
 }
 
 export const FIXED_MINISTRY_NAME = 'BỘ CÔNG AN';
@@ -439,10 +488,14 @@ export const INITIAL_INVITATION_STATE: InvitationState = {
     venue: true,
     schedulePanel: true,
   },
+  stickers: [],
+  photoFrames: [],
 };
 
 export const INITIAL_BIRTHDAY_STATE: InvitationState = {
   ...INITIAL_INVITATION_STATE,
+  stickers: [],
+  photoFrames: [],
   ministryMode: 'custom',
   customMinistryName: '',
   companyMode: 'custom',

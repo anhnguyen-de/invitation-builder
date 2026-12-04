@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" fill="none">
+  <defs>
+    <linearGradient id="foilGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF2B2"/>
+      <stop offset="45%" stop-color="#F2C14E"/>
+      <stop offset="100%" stop-color="#C98A22"/>
+    </linearGradient>
+    <linearGradient id="ribCoral" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF9EB5"/>
+      <stop offset="100%" stop-color="#FF5E84"/>
+    </linearGradient>
+    <linearGradient id="ribSky" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#9BE2FF"/>
+      <stop offset="100%" stop-color="#38B2F6"/>
+    </linearGradient>
+    <linearGradient id="ribMint" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#9BF2D2"/>
+      <stop offset="100%" stop-color="#34C998"/>
+    </linearGradient>
+    <filter id="confShadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#1E293B" flood-opacity="0.14"/>
+    </filter>
+  </defs>
+
+  <g filter="url(#confShadow)">
+    <!-- Curling Party Streamers -->
+    <path d="M165 255 C215 180 285 235 255 305 C235 352 315 390 365 340" stroke="url(#ribCoral)" stroke-width="14" stroke-linecap="round" fill="none"/>
+    <path d="M510 175 C575 145 635 205 585 268 C545 318 615 375 675 345" stroke="url(#ribSky)" stroke-width="14" stroke-linecap="round" fill="none"/>
+    <path d="M195 570 C240 505 310 535 295 605 C282 662 360 685 415 628" stroke="url(#foilGold)" stroke-width="13" stroke-linecap="round" fill="none"/>
+    <path d="M475 520 C540 480 595 540 555 600 C525 645 590 695 648 660" stroke="url(#ribMint)" stroke-width="13" stroke-linecap="round" fill="none"/>
+    <path d="M350 145 C395 105 455 135 435 190 C420 232 475 260 515 225" stroke="url(#foilGold)" stroke-width="11" stroke-linecap="round" fill="none"/>
+
+    <!-- Metallic Gold & Pastel Rectangular Confetti -->
+    <rect x="245" y="135" width="32" height="16" rx="4" transform="rotate(-28 245 135)" fill="url(#foilGold)"/>
+    <rect x="462" y="110" width="30" height="15" rx="4" transform="rotate(34 462 110)" fill="#FF7B9C"/>
+    <rect x="640" y="218" width="34" height="16" rx="4" transform="rotate(-42 640 218)" fill="#FFE066"/>
+    <rect x="132" y="382" width="32" height="16" rx="4" transform="rotate(24 132 382)" fill="#62D8B1"/>
+    <rect x="378" y="255" width="28" height="14" rx="4" transform="rotate(-18 378 255)" fill="#73C7FF"/>
+    <rect x="468" y="378" width="34" height="16" rx="4" transform="rotate(48 468 378)" fill="url(#foilGold)"/>
+    <rect x="655" y="455" width="30" height="15" rx="4" transform="rotate(-35 655 455)" fill="#FF85A1"/>
+    <rect x="260" y="445" width="32" height="15" rx="4" transform="rotate(15 260 445)" fill="#B599FF"/>
+    <rect x="148" y="512" width="28" height="14" rx="4" transform="rotate(-52 148 512)" fill="#FFE066"/>
+    <rect x="430" y="605" width="34" height="16" rx="4" transform="rotate(28 430 605)" fill="#73C7FF"/>
+    <rect x="580" y="472" width="26" height="14" rx="4" transform="rotate(-22 580 472)" fill="#FFE066"/>
+    <rect x="332" y="495" width="30" height="15" rx="4" transform="rotate(-40 332 495)" fill="#FF7B9C"/>
+
+    <!-- Confetti Dots -->
+    <circle cx="195" cy="185" r="11" fill="#73C7FF"/>
+    <circle cx="325" cy="192" r="9" fill="#FF85A1"/>
+    <circle cx="560" cy="140" r="12" fill="#62D8B1"/>
+    <circle cx="678" cy="285" r="10" fill="url(#foilGold)"/>
+    <circle cx="430" cy="312" r="11" fill="#B599FF"/>
+    <circle cx="172" cy="448" r="10" fill="url(#foilGold)"/>
+    <circle cx="388" cy="432" r="9" fill="#FFE066"/>
+    <circle cx="535" cy="422" r="11" fill="#FF7B9C"/>
+    <circle cx="242" cy="645" r="10" fill="#62D8B1"/>
+    <circle cx="495" cy="662" r="11" fill="#B599FF"/>
+    <circle cx="655" cy="575" r="9" fill="url(#foilGold)"/>
+
+    <!-- Gold & Pastel 4-Point Foil Stars -->
+    <path d="M312 112 L318 128 L334 134 L318 140 L312 156 L306 140 L290 134 L306 128 Z" fill="url(#foilGold)"/>
+    <path d="M598 308 L605 326 L623 333 L605 340 L598 358 L591 340 L573 333 L591 326 Z" fill="url(#foilGold)"/>
+    <path d="M210 342 L216 356 L230 362 L216 368 L210 382 L204 368 L190 362 L204 356 Z" fill="#FFE066"/>
+    <path d="M402 528 L409 546 L427 553 L409 560 L402 578 L395 560 L377 553 L395 546 Z" fill="url(#foilGold)"/>
+    <path d="M540 595 L545 608 L558 613 L545 618 L540 631 L535 618 L522 613 L535 608 Z" fill="#FF85A1"/>
+
+    <!-- Small Triangles -->
+    <polygon points="492,272 518,284 496,302" fill="#62D8B1"/>
+    <polygon points="292,370 318,382 298,402" fill="#FFE066"/>
+    <polygon points="622,388 648,396 632,418" fill="#B599FF"/>
+    <polygon points="315,632 340,646 318,662" fill="#FF7B9C"/>
+  </g>
+</svg>

@@ -1,7 +1,5 @@
 import { useState } from 'react';
 import {
-  FileText,
-  BookOpen,
   Download,
   Type,
   Image as ImageIcon,
@@ -18,7 +16,6 @@ import {
   Plus,
 } from 'lucide-react';
 import type {
-  CardFormat,
   ContentAlign,
   ExportScale,
   FieldColors,
@@ -26,6 +23,8 @@ import type {
   FieldFontSizes,
   HeaderOrder,
   InvitationState,
+  PhotoFrameItem,
+  StickerItem,
   TextSourceMode,
   TitleMode,
   VisibilityState,
@@ -50,13 +49,24 @@ import { ImageUploadControl } from './ImageUploadControl';
 import { CompanyLogoSelector } from './CompanyLogoSelector';
 import { FontAndColorControl } from './FontAndColorControl';
 import { BackgroundSection } from './BackgroundSection';
+import { PhotoFrameSection } from './PhotoFrameSection';
+import { StickerSection } from './StickerSection';
 import { ScheduleEditor } from './ScheduleEditor';
 import { useLocalFonts } from '../../context/LocalFontsContext';
 import { GOOGLE_FONTS_VIETNAMESE_URL } from '../../utils/googleFonts';
 
 export type ExportTarget = 'full' | 'panelA' | 'panelB';
 
+export type EditorToolTab =
+  | 'background'
+  | 'content'
+  | 'frames'
+  | 'stickers'
+  | 'schedule'
+  | 'export';
+
 interface EditorPanelProps {
+  activeToolTab: EditorToolTab;
   state: InvitationState;
   onChangeState: (patch: Partial<InvitationState>) => void;
   onChangeVisibility: <K extends keyof VisibilityState>(
@@ -83,9 +93,24 @@ interface EditorPanelProps {
   exportError: string | null;
   exportSuccess: string | null;
   onExport: (target: ExportTarget) => void;
+  selectedStickerId: string | null;
+  onSelectSticker: (id: string | null) => void;
+  onAddSticker: (sticker: StickerItem) => void;
+  onUpdateSticker: (id: string, patch: Partial<StickerItem>) => void;
+  onDuplicateSticker: (id: string) => void;
+  onDeleteSticker: (id: string) => void;
+  onClearStickers: () => void;
+  selectedPhotoFrameId: string | null;
+  onSelectPhotoFrame: (id: string | null) => void;
+  onAddPhotoFrame: (frame: PhotoFrameItem) => void;
+  onUpdatePhotoFrame: (id: string, patch: Partial<PhotoFrameItem>) => void;
+  onDuplicatePhotoFrame: (id: string) => void;
+  onDeletePhotoFrame: (id: string) => void;
+  onClearPhotoFrames: () => void;
 }
 
 export function EditorPanel({
+  activeToolTab,
   state,
   onChangeState,
   onChangeVisibility,
@@ -100,6 +125,20 @@ export function EditorPanel({
   exportError,
   exportSuccess,
   onExport,
+  selectedStickerId,
+  onSelectSticker,
+  onAddSticker,
+  onUpdateSticker,
+  onDuplicateSticker,
+  onDeleteSticker,
+  onClearStickers,
+  selectedPhotoFrameId,
+  onSelectPhotoFrame,
+  onAddPhotoFrame,
+  onUpdatePhotoFrame,
+  onDuplicatePhotoFrame,
+  onDeletePhotoFrame,
+  onClearPhotoFrames,
 }: EditorPanelProps) {
   const {
     localFontFamilies,
@@ -127,10 +166,6 @@ export function EditorPanel({
   const companyTypo = getCompanyNameTypography(FIXED_COMPANY_NAME);
   const attendeeTypo = getAttendeeNameTypography(state.attendeeName);
   const titleTypo = getProgramTitleTypography(state.programTitleText);
-
-  const handleFormatChange = (format: CardFormat) => {
-    onChangeState({ format });
-  };
 
   const handleHeaderOrderChange = (headerOrder: HeaderOrder) => {
     onChangeState({ headerOrder });
@@ -346,118 +381,125 @@ export function EditorPanel({
   );
 
   return (
-    <div className="space-y-6 pb-8">
-      {/* 1. Format Selection */}
-      <section aria-labelledby="section-format" className="space-y-2.5">
-        <h2
-          id="section-format"
-          className="text-xs font-semibold uppercase tracking-wider text-stone-500"
-        >
-          1. Kiểu thiệp
-        </h2>
-        <div className="grid grid-cols-2 gap-2.5">
-          <button
-            type="button"
-            onClick={() => handleFormatChange('single')}
-            aria-pressed={state.format === 'single'}
-            className={`flex flex-col items-start gap-1 rounded-xl border p-3 text-left transition cursor-pointer ${
-              state.format === 'single'
-                ? 'border-stone-900 bg-stone-900 text-white shadow-xs'
-                : 'border-stone-200 bg-white text-stone-800 hover:border-stone-300'
-            }`}
-          >
-            <div className="flex items-center gap-2">
-              <FileText className="h-4 w-4" />
-              <span className="text-sm font-semibold">Thiệp đơn</span>
-            </div>
-            <span
-              className={`text-[11px] ${
-                state.format === 'single' ? 'text-stone-300' : 'text-stone-500'
-              }`}
+    <div className="space-y-4 pb-6">
+      {/* Background Tab */}
+      {activeToolTab === 'background' && (
+        <section aria-labelledby="section-background" className="space-y-3">
+          <div className="flex items-baseline justify-between gap-2">
+            <h2
+              id="section-background"
+              className="text-sm font-semibold text-zinc-900"
             >
-              1 mặt thông tin sự kiện
+              Ảnh nền &amp; Khung viền
+            </h2>
+            <span className="text-[11px] text-zinc-400">
+              {state.format === 'double' ? 'Thiệp gấp đôi' : 'Thiệp đơn'}
             </span>
-          </button>
+          </div>
+          <BackgroundSection
+            format={state.format}
+            backgroundMode={state.backgroundMode}
+            sharedBackground={state.sharedBackground}
+            panelABackground={state.panelABackground}
+            panelBBackground={state.panelBBackground}
+            panelASurface={state.panelASurface}
+            panelBSurface={state.panelBSurface}
+            textTheme={state.textTheme}
+            overlayOpacity={state.overlayOpacity}
+            onBackgroundModeChange={(backgroundMode) =>
+              onChangeState({ backgroundMode })
+            }
+            onSharedBackgroundChange={(sharedBackground) =>
+              onChangeState({ sharedBackground })
+            }
+            onPanelABackgroundChange={(panelABackground) =>
+              onChangeState({ panelABackground })
+            }
+            onPanelBBackgroundChange={(panelBBackground) =>
+              onChangeState({ panelBBackground })
+            }
+            onPanelASurfaceChange={(panelASurface) =>
+              onChangeState({ panelASurface })
+            }
+            onPanelBSurfaceChange={(panelBSurface) =>
+              onChangeState({ panelBSurface })
+            }
+            onTextThemeChange={(textTheme) => onChangeState({ textTheme })}
+            onOverlayOpacityChange={(overlayOpacity) =>
+              onChangeState({ overlayOpacity })
+            }
+          />
+        </section>
+      )}
 
-          <button
-            type="button"
-            onClick={() => handleFormatChange('double')}
-            aria-pressed={state.format === 'double'}
-            className={`flex flex-col items-start gap-1 rounded-xl border p-3 text-left transition cursor-pointer ${
-              state.format === 'double'
-                ? 'border-stone-900 bg-stone-900 text-white shadow-xs'
-                : 'border-stone-200 bg-white text-stone-800 hover:border-stone-300'
-            }`}
-          >
-            <div className="flex items-center gap-2">
-              <BookOpen className="h-4 w-4" />
-              <span className="text-sm font-semibold">Thiệp gấp đôi</span>
-            </div>
-            <span
-              className={`text-[11px] ${
-                state.format === 'double' ? 'text-stone-300' : 'text-stone-500'
-              }`}
+      {/* Photo Frames Tab */}
+      {activeToolTab === 'frames' && (
+        <section aria-labelledby="section-photo-frames" className="space-y-3">
+          <div className="flex items-baseline justify-between gap-2">
+            <h2
+              id="section-photo-frames"
+              className="text-sm font-semibold text-zinc-900"
             >
-              2 mặt: Thông tin &amp; Lịch trình
+              Khung ảnh thật
+            </h2>
+            <span className="text-[11px] text-zinc-400">
+              Kéo thả trực tiếp trên thiệp
             </span>
-          </button>
-        </div>
-      </section>
+          </div>
+          <PhotoFrameSection
+            format={state.format}
+            frames={state.photoFrames}
+            selectedFrameId={selectedPhotoFrameId}
+            onSelectFrame={onSelectPhotoFrame}
+            onAddFrame={onAddPhotoFrame}
+            onUpdateFrame={onUpdatePhotoFrame}
+            onDuplicateFrame={onDuplicatePhotoFrame}
+            onDeleteFrame={onDeletePhotoFrame}
+            onClearFrames={onClearPhotoFrames}
+          />
+        </section>
+      )}
 
-      {/* 2. Background Artwork */}
-      <section aria-labelledby="section-background" className="space-y-2.5">
-        <h2
-          id="section-background"
-          className="text-xs font-semibold uppercase tracking-wider text-stone-500"
-        >
-          2. Ảnh nền
-        </h2>
-        <BackgroundSection
-          format={state.format}
-          backgroundMode={state.backgroundMode}
-          sharedBackground={state.sharedBackground}
-          panelABackground={state.panelABackground}
-          panelBBackground={state.panelBBackground}
-          panelASurface={state.panelASurface}
-          panelBSurface={state.panelBSurface}
-          textTheme={state.textTheme}
-          overlayOpacity={state.overlayOpacity}
-          onBackgroundModeChange={(backgroundMode) =>
-            onChangeState({ backgroundMode })
-          }
-          onSharedBackgroundChange={(sharedBackground) =>
-            onChangeState({ sharedBackground })
-          }
-          onPanelABackgroundChange={(panelABackground) =>
-            onChangeState({ panelABackground })
-          }
-          onPanelBBackgroundChange={(panelBBackground) =>
-            onChangeState({ panelBBackground })
-          }
-          onPanelASurfaceChange={(panelASurface) =>
-            onChangeState({ panelASurface })
-          }
-          onPanelBSurfaceChange={(panelBSurface) =>
-            onChangeState({ panelBSurface })
-          }
-          onTextThemeChange={(textTheme) => onChangeState({ textTheme })}
-          onOverlayOpacityChange={(overlayOpacity) =>
-            onChangeState({ overlayOpacity })
-          }
-        />
-      </section>
+      {/* Decorative Stickers Tab */}
+      {activeToolTab === 'stickers' && (
+        <section aria-labelledby="section-stickers" className="space-y-3">
+          <div className="flex items-baseline justify-between gap-2">
+            <h2
+              id="section-stickers"
+              className="text-sm font-semibold text-zinc-900"
+            >
+              Sticker &amp; Asset trang trí
+            </h2>
+            <span className="text-[11px] text-zinc-400">
+              Nhấn để thêm lên thiệp
+            </span>
+          </div>
+          <StickerSection
+            format={state.format}
+            stickers={state.stickers}
+            selectedStickerId={selectedStickerId}
+            onSelectSticker={onSelectSticker}
+            onAddSticker={onAddSticker}
+            onUpdateSticker={onUpdateSticker}
+            onDuplicateSticker={onDuplicateSticker}
+            onDeleteSticker={onDeleteSticker}
+            onClearStickers={onClearStickers}
+          />
+        </section>
+      )}
 
-      {/* 3. Invitation Content Fields (Exact Card Order) */}
-      <section aria-labelledby="section-content" className="space-y-2.5">
+      {/* Content Tab */}
+      {activeToolTab === 'content' && (
+      <section aria-labelledby="section-content" className="space-y-3">
         <div className="flex items-baseline justify-between gap-2">
           <h2
             id="section-content"
-            className="text-xs font-semibold uppercase tracking-wider text-stone-500"
+            className="text-sm font-semibold text-zinc-900"
           >
-            3. Thông tin thiệp
+            Nội dung &amp; Chữ
           </h2>
-          <span className="text-[11px] text-stone-400">
-            Theo đúng thứ tự trên thiệp
+          <span className="text-[11px] text-zinc-400">
+            Nhấn từng dòng để chỉnh
           </span>
         </div>
 
@@ -693,7 +735,7 @@ export function EditorPanel({
           </div>
         </div>
 
-        <div className="space-y-2.5">
+        <div className="overflow-hidden rounded-lg border border-zinc-200 bg-white">
           {/* 1, 2, 3, 4: Header blocks in active order */}
           {state.headerOrder === 'logo-first' ? (
             <>
@@ -770,6 +812,7 @@ export function EditorPanel({
             id="field-attendee-name"
             orderNumber={6}
             label="Tên người tham dự"
+            defaultOpen
             visible={state.visibility.attendeeName}
             onToggleVisibility={(v) => onChangeVisibility('attendeeName', v)}
           >
@@ -1165,15 +1208,16 @@ export function EditorPanel({
           </VisibilityFieldCard>
         </div>
       </section>
+      )}
 
-      {/* 4. Schedule Editor (Only for Double-Panel Format) */}
-      {state.format === 'double' && (
-        <section aria-labelledby="section-schedule" className="space-y-2.5">
+      {/* Schedule Tab (Double-Panel Format) */}
+      {activeToolTab === 'schedule' && state.format === 'double' && (
+        <section aria-labelledby="section-schedule" className="space-y-3">
           <h2
             id="section-schedule"
-            className="text-xs font-semibold uppercase tracking-wider text-stone-500"
+            className="text-sm font-semibold text-zinc-900"
           >
-            4. Nội dung chương trình
+            Nội dung chương trình (Mặt 2)
           </h2>
           <ScheduleEditor
             items={state.scheduleItems}
@@ -1206,15 +1250,16 @@ export function EditorPanel({
         </section>
       )}
 
-      {/* 5. Export Actions */}
-      <section aria-labelledby="section-export" className="space-y-2.5">
+      {/* Export Tab */}
+      {activeToolTab === 'export' && (
+      <section aria-labelledby="section-export" className="space-y-3">
         <h2
           id="section-export"
-          className="text-xs font-semibold uppercase tracking-wider text-stone-500"
+          className="text-sm font-semibold text-zinc-900"
         >
-          {state.format === 'double' ? '5. Xuất thiệp' : '4. Xuất thiệp'}
+          Xuất file PNG
         </h2>
-        <div className="rounded-xl border border-stone-200 bg-white p-3.5 space-y-3">
+        <div className="rounded-lg border border-zinc-200 bg-white p-3.5 space-y-3">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-medium text-stone-700">
               Độ phân giải xuất ảnh (PNG)
@@ -1307,6 +1352,7 @@ export function EditorPanel({
           )}
         </div>
       </section>
+      )}
     </div>
   );
 }

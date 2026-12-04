@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="boxFront" x1="88" y1="215" x2="270" y2="435" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF9EB5"/>
+      <stop offset="100%" stop-color="#E85D82"/>
+    </linearGradient>
+    <linearGradient id="boxSide" x1="256" y1="215" x2="424" y2="435" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E25279"/>
+      <stop offset="100%" stop-color="#B9355C"/>
+    </linearGradient>
+    <linearGradient id="lidTop" x1="76" y1="150" x2="436" y2="235" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFD4DF"/>
+      <stop offset="100%" stop-color="#FF99B2"/>
+    </linearGradient>
+    <linearGradient id="lidFront" x1="76" y1="188" x2="256" y2="256" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFB2C6"/>
+      <stop offset="100%" stop-color="#F06B8E"/>
+    </linearGradient>
+    <linearGradient id="lidSide" x1="256" y1="188" x2="436" y2="256" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#DF4F76"/>
+      <stop offset="100%" stop-color="#BD385E"/>
+    </linearGradient>
+    <linearGradient id="goldRib" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF3B8"/>
+      <stop offset="35%" stop-color="#F5C852"/>
+      <stop offset="72%" stop-color="#C88B22"/>
+      <stop offset="100%" stop-color="#FFE694"/>
+    </linearGradient>
+    <linearGradient id="goldRibDark" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E8B740"/>
+      <stop offset="100%" stop-color="#A66D14"/>
+    </linearGradient>
+    <filter id="giftShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#5A1730" flood-opacity="0.18"/>
+    </filter>
+  </defs>
+
+  <g filter="url(#giftShadow)">
+    <!-- Box Body -->
+    <polygon points="94,232 256,282 256,442 94,386" fill="url(#boxFront)"/>
+    <polygon points="256,282 418,232 418,386 256,442" fill="url(#boxSide)"/>
+
+    <!-- Vertical Ribbons on Body -->
+    <polygon points="154,250 194,263 194,420 154,407" fill="url(#goldRib)"/>
+    <polygon points="318,263 358,250 358,407 318,420" fill="url(#goldRibDark)"/>
+
+    <!-- Lid Shadow under Rim -->
+    <polygon points="94,232 256,282 418,232 418,247 256,298 94,247" fill="#6E1835" opacity="0.22"/>
+
+    <!-- Box Lid -->
+    <polygon points="78,186 256,136 434,186 256,238" fill="url(#lidTop)"/>
+    <polygon points="78,186 256,238 256,286 78,234" fill="url(#lidFront)"/>
+    <polygon points="256,238 434,186 434,234 256,286" fill="url(#lidSide)"/>
+
+    <!-- Lid Ribbons -->
+    <polygon points="148,166 190,154 368,206 324,219" fill="url(#goldRib)"/>
+    <polygon points="148,206 190,219 368,166 324,154" fill="url(#goldRib)"/>
+    <polygon points="148,206 190,219 190,267 148,254" fill="url(#goldRib)"/>
+    <polygon points="324,219 368,206 368,254 324,267" fill="url(#goldRibDark)"/>
+
+    <!-- Voluminous Satin Bow -->
+    <path d="M256 174 C222 104 128 84 126 142 C124 182 195 194 256 180 Z" fill="url(#goldRib)"/>
+    <path d="M256 174 C290 104 384 84 386 142 C388 182 317 194 256 180 Z" fill="url(#goldRib)"/>
+    <path d="M242 170 C216 128 158 118 154 146 C152 162 198 172 242 174 Z" fill="#A96E13" opacity="0.45"/>
+    <path d="M270 170 C296 128 354 118 358 146 C360 162 314 172 270 174 Z" fill="#A96E13" opacity="0.45"/>
+
+    <!-- Bow Tails -->
+    <path d="M244 184 C215 208 182 222 162 238 L184 242 L192 256 C214 234 236 212 254 190 Z" fill="url(#goldRib)"/>
+    <path d="M268 184 C297 208 330 222 350 238 L328 242 L320 256 C298 234 276 212 258 190 Z" fill="url(#goldRibDark)"/>
+
+    <!-- Center Knot -->
+    <ellipse cx="256" cy="176" rx="24" ry="18" fill="url(#goldRib)"/>
+    <ellipse cx="250" cy="170" rx="10" ry="6" fill="#FFFDF2" opacity="0.65"/>
+
+    <!-- Subtle Sparkles -->
+    <path d="M108 122 L113 135 L126 140 L113 145 L108 158 L103 145 L90 140 L103 135 Z" fill="#FFE082"/>
+    <path d="M402 104 L406 114 L416 118 L406 122 L402 132 L398 122 L388 118 L398 114 Z" fill="#FFF3B8"/>
+  </g>
+</svg>
